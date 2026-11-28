@@ -1,0 +1,16 @@
+services:
+  # -------------------------------------------------------------
+  # Next.js 15 Frontend
+  # -------------------------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vexa_frontend
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:-http://localhost:5000/api/v1}"
+    ports:
+      - "3000:3000"

@@ -1,0 +1,532 @@
+'use client';
+
+import { useState } from 'react';
+import { useCrm } from '@/features/crm/hooks/useCrm';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  Users,
+  Plus,
+  Search,
+  Filter,
+  RefreshCw,
+  Building2,
+  Mail,
+  Phone,
+  ArrowRight,
+  ExternalLink,
+  ShieldCheck,
+  FileText
+} from 'lucide-react';
+import { formatCurrency, formatDate } from '@/utils';
+import { Modal } from '@/components/modals/Modal';
+import { CustomSelect } from '@/components/ui/CustomSelect';
+import { extractCompanySlugFromPath } from '@/utils/companyHelper';
+
+const CLIENT_STATUSES = ['LEAD', 'PROSPECT', 'ACTIVE', 'COMPLETED', 'INACTIVE'];
+
+export default function AllClientsPage() {
+  const pathname = usePathname();
+  const companySlug = extractCompanySlugFromPath(pathname);
+  const isCeo = pathname?.includes('/ceo');
+  const isAdmin = pathname?.includes('/admin');
+  const isFinance = pathname?.includes('/finance');
+  const isPm = pathname?.includes('/project-manager');
+  const isHr = pathname?.includes('/hr');
+  const isTeamLeader = pathname?.includes('/team-leader');
+
+  const roleBase = isCeo
+    ? 'ceo'
+    : isAdmin
+    ? 'admin'
+    : isFinance
+    ? 'finance'
+    : isPm
+    ? 'project-manager'
+    : isHr
+    ? 'hr'
+    : isTeamLeader
+    ? 'team-leader'
+    : 'crm';
+
+  const getClientProfileUrl = (id) => (companySlug ? `/${companySlug}/${roleBase}/clients/${id}` : `/${roleBase}/clients/${id}`);
+
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [page, setPage] = useState(1);
+
+  // Modal State
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    companyName: '',
+    email: '',
+    phone: '',
+    alternatePhone: '',
+    website: '',
+    taxNumber: '',
+    address: '',
+    city: '',
+    state: '',
+    country: 'India',
+    postalCode: '',
+    status: 'ACTIVE',
+    notes: '',
+    primaryContact: {
+      name: '',
+      email: '',
+      phone: '',
+      designation: 'Managing Director'
+    }
+  });
+
+  const [formError, setFormError] = useState('');
+  const [formSuccess, setFormSuccess] = useState('');
+
+  const {
+    clients,
+    clientPagination,
+    isClientsLoading,
+    refetchClients,
+    createClient,
+    isCreatingClient
+  } = useCrm({
+    clientParams: {
+      page,
+      limit: 15,
+      search: search || undefined,
+      status: statusFilter || undefined
+    }
+  });
+
+  // Calculate statistics from real data
+  const totalClients = clientPagination?.total || clients.length;
+  const activeClients = clients.filter((c) => c.status === 'ACTIVE').length;
+  const now = new Date();
+  const newThisMonth = clients.filter((c) => {
+    const d = new Date(c.createdAt);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
+  const inactiveClients = clients.filter((c) => c.status === 'INACTIVE').length;
+
+  const handleFormChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleContactChange = (e) => {
+    setFormData({
+      ...formData,
+      primaryContact: { ...formData.primaryContact, [e.target.name]: e.target.value }
+    });
+  };
+
+  const handleCreateClient = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    setFormSuccess('');
+
+    if (!formData.companyName || !formData.email) {
+      setFormError('Company name and email address are required.');
+      return;
+    }
+
+    try {
+      await createClient({
+        ...formData,
+        primaryContact: formData.primaryContact.name ? formData.primaryContact : undefined
+      });
+      setFormSuccess('Client registered successfully in PostgreSQL!');
+      setTimeout(() => {
+        setIsAddModalOpen(false);
+        setFormSuccess('');
+        setFormData({
+          companyName: '',
+          email: '',
+          phone: '',
+          alternatePhone: '',
+          website: '',
+          taxNumber: '',
+          address: '',
+          city: '',
+          state: '',
+          country: 'India',
+          postalCode: '',
+          status: 'ACTIVE',
+          notes: '',
+          primaryContact: { name: '', email: '', phone: '', designation: 'Managing Director' }
+        });
+      }, 1000);
+    } catch (err) {
+      setFormError(err.response?.data?.message || err.message || 'Failed to register client.');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Client CRM &amp; Enterprise Accounts
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Manage enterprise clients, financial ledgers, active contracts, and documents.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => refetchClients()}
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 shadow-2xs transition"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isClientsLoading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+
+          {!isFinance && (
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#6A00F4] text-white hover:bg-[#5400C7] shadow-sm transition"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Client</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 4 Summary Stat Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
+          <span className="text-xs font-semibold text-slate-500">Total Clients</span>
+          <div className="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">{totalClients}</div>
+          <span className="text-[10px] text-slate-400">Total enterprise records</span>
+        </div>
+        <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
+          <span className="text-xs font-semibold text-slate-500">Active Clients</span>
+          <div className="text-2xl font-bold font-mono text-emerald-600 mt-1">{activeClients}</div>
+          <span className="text-[10px] text-slate-400">Active contractual status</span>
+        </div>
+        <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
+          <span className="text-xs font-semibold text-slate-500">New This Month</span>
+          <div className="text-2xl font-bold font-mono text-[#6A00F4] mt-1">{newThisMonth}</div>
+          <span className="text-[10px] text-slate-400">First recorded this month</span>
+        </div>
+        <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
+          <span className="text-xs font-semibold text-slate-500">Inactive / On-Hold</span>
+          <div className="text-2xl font-bold font-mono text-slate-500 mt-1">{inactiveClients}</div>
+          <span className="text-[10px] text-slate-400">Dormant accounts</span>
+        </div>
+      </div>
+
+      {/* Filter and Search Bar */}
+      <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="relative w-full sm:w-80">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search by company, client code, email..."
+            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6A00F4] transition"
+          />
+        </div>
+
+        <div className="w-48">
+          <CustomSelect
+            value={statusFilter}
+            onChange={(val) => {
+              setStatusFilter(val);
+              setPage(1);
+            }}
+            options={[
+              { value: '', label: 'All Client Statuses' },
+              ...CLIENT_STATUSES.map((st) => ({
+                value: st,
+                label: st
+              }))
+            ]}
+            placeholder="All Client Statuses"
+          />
+        </div>
+      </div>
+
+      {/* Clients Table */}
+      <div className="w-full overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+            <thead className="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase text-slate-500 tracking-wider">
+              <tr>
+                <th className="px-5 py-3.5">Client &amp; Code</th>
+                <th className="px-5 py-3.5">Primary Contact</th>
+                <th className="px-5 py-3.5">Location</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5">Registered Date</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              {isClientsLoading ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-12 text-center text-slate-400">
+                    Loading clients from database...
+                  </td>
+                </tr>
+              ) : clients.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-12 text-center text-slate-400">
+                    No clients found. Click "Add Client" to register an enterprise account.
+                  </td>
+                </tr>
+              ) : (
+                clients.map((client) => {
+                  const primary = client.contacts?.find((c) => c.isPrimary) || client.contacts?.[0];
+                  return (
+                    <tr key={client.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <Link
+                          href={getClientProfileUrl(client.id)}
+                          className="font-semibold text-slate-900 dark:text-white hover:text-[#6A00F4] transition"
+                        >
+                          {client.companyName}
+                        </Link>
+                        <div className="text-[11px] font-mono text-[#6A00F4] mt-0.5">{client.clientCode}</div>
+                      </td>
+
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <div className="font-medium text-slate-800 dark:text-slate-200">
+                          {primary?.name || client.contactPerson || 'Unassigned'}
+                        </div>
+                        <div className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                          <span>{client.email}</span>
+                          {client.phone && <span>&bull; {client.phone}</span>}
+                        </div>
+                      </td>
+
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <div className="text-slate-700 dark:text-slate-300">
+                          {client.city ? `${client.city}, ${client.country || 'India'}` : client.country || 'India'}
+                        </div>
+                        {client.taxNumber && <div className="text-[10px] text-slate-400 font-mono">GST: {client.taxNumber}</div>}
+                      </td>
+
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <span
+                          className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded-full border ${
+                            client.status === 'ACTIVE'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : client.status === 'COMPLETED'
+                              ? 'bg-[#F2EAFE] text-[#5400C7] border-[#E9D5FF]'
+                              : 'bg-slate-100 text-slate-700 border-slate-200'
+                          }`}
+                        >
+                          {client.status}
+                        </span>
+                      </td>
+
+                      <td className="px-5 py-3.5 whitespace-nowrap text-slate-500 font-mono text-[11px]">
+                        {formatDate(client.createdAt)}
+                      </td>
+
+                      <td className="px-5 py-3.5 whitespace-nowrap text-right">
+                        <Link
+                          href={getClientProfileUrl(client.id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-[#6A00F4] hover:text-white transition"
+                        >
+                          <span>Profile</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination Bar */}
+        {clientPagination?.totalPages > 1 && (
+          <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+            <span>
+              Showing page {clientPagination.page} of {clientPagination.totalPages} ({clientPagination.total} total clients)
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                disabled={page <= 1}
+                onClick={() => setPage(page - 1)}
+                className="px-2.5 py-1 rounded border border-slate-200 disabled:opacity-40"
+              >
+                Prev
+              </button>
+              <button
+                disabled={page >= clientPagination.totalPages}
+                onClick={() => setPage(page + 1)}
+                className="px-2.5 py-1 rounded border border-slate-200 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ADD CLIENT MODAL */}
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Register New Enterprise Client"
+        maxWidth="max-w-2xl"
+      >
+        <form onSubmit={handleCreateClient} className="space-y-4 text-xs">
+          {formError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+              {formError}
+            </div>
+          )}
+          {formSuccess && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+              {formSuccess}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Company Name *</label>
+              <input
+                type="text"
+                name="companyName"
+                required
+                value={formData.companyName}
+                onChange={handleFormChange}
+                placeholder="e.g. Nexus Technologies Ltd"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Official Email *</label>
+              <input
+                type="email"
+                name="email"
+                required
+                value={formData.email}
+                onChange={handleFormChange}
+                placeholder="contact@nexus.com"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Phone Number</label>
+              <input
+                type="tel"
+                name="phone"
+                value={formData.phone}
+                onChange={handleFormChange}
+                placeholder="+91 80 1234 5678"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Website</label>
+              <input
+                type="url"
+                name="website"
+                value={formData.website}
+                onChange={handleFormChange}
+                placeholder="https://nexus.com"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Tax / GST Number</label>
+              <input
+                type="text"
+                name="taxNumber"
+                value={formData.taxNumber}
+                onChange={handleFormChange}
+                placeholder="29AAAAA0000A1Z5"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4] font-mono uppercase"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">City</label>
+              <input
+                type="text"
+                name="city"
+                value={formData.city}
+                onChange={handleFormChange}
+                placeholder="Bangalore"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="space-y-1 sm:col-span-2">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Billing Street Address</label>
+              <input
+                type="text"
+                name="address"
+                value={formData.address}
+                onChange={handleFormChange}
+                placeholder="Tower B, Prestige Tech Park"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="sm:col-span-2 pt-2 border-t border-slate-100 dark:border-slate-800 font-semibold text-slate-900 dark:text-white">
+              Primary Contact Person (Optional)
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Contact Name</label>
+              <input
+                type="text"
+                name="name"
+                value={formData.primaryContact.name}
+                onChange={handleContactChange}
+                placeholder="Sarah Connor"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Contact Email</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.primaryContact.email}
+                onChange={handleContactChange}
+                placeholder="sarah@nexus.com"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(false)}
+              className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isCreatingClient}
+              className="px-5 py-2 rounded-xl bg-[#6A00F4] text-white font-semibold hover:bg-[#5400C7] shadow-sm disabled:opacity-50"
+            >
+              {isCreatingClient ? 'Registering...' : 'Register Client'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+

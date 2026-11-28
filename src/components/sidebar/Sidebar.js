@@ -1,0 +1,481 @@
+'use client';
+
+import { useUIStore, useAuthStore } from '@/store';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { useState } from 'react';
+import { ROLES } from '@/constants/permissions';
+import { extractCompanySlugFromPath, formatCompanyName, getCompanyRoleDashboard } from '@/utils/companyHelper';
+import {
+  LayoutDashboard,
+  Users,
+  Target,
+  FileText,
+  UserCheck,
+  FolderKanban,
+  CheckSquare,
+  CreditCard,
+  RotateCcw,
+  IndianRupee,
+  ReceiptIndianRupee,
+  ReceiptText,
+  UserCog,
+  Building2,
+  Clock,
+  CalendarDays,
+  Wallet,
+  Megaphone,
+  Bell,
+  BarChart3,
+  Settings,
+  ChevronLeft,
+  ChevronRight,
+  ShieldCheck,
+  Share2,
+  Copy,
+  Check,
+  MessageSquare
+} from 'lucide-react';
+
+// 1. CEO EXECUTIVE SUITE NAVIGATION (All Tabs & Modules across the whole system)
+const CEO_ALL_TABS_NAV_TREE = [
+  {
+    group: 'Executive Suite',
+    items: [
+      { label: 'CEO Dashboard', href: '/ceo/dashboard', icon: LayoutDashboard },
+      { label: 'Team Chat', href: '/ceo/chat', icon: MessageSquare },
+      { label: 'User Accounts', href: '/ceo/users', icon: Users },
+      { label: 'Roles & Permissions', href: '/ceo/settings/roles-permissions', icon: ShieldCheck },
+      { label: 'Announcements', href: '/ceo/announcements', icon: Megaphone },
+      { label: 'Notifications Feed', href: '/ceo/notifications', icon: Bell }
+    ]
+  },
+  {
+    group: 'Analytics & Strategic Reports',
+    items: [
+      { label: 'Reports Hub', href: '/ceo/reports', icon: BarChart3 },
+      { label: 'Business Performance', href: '/ceo/reports/business', icon: BarChart3 },
+      { label: 'Financial Analytics', href: '/ceo/reports/finance', icon: IndianRupee },
+      { label: 'Revenue Trends', href: '/ceo/revenue', icon: IndianRupee },
+      { label: 'Expense Reports', href: '/ceo/expenses', icon: ReceiptIndianRupee },
+      { label: 'Project Reports', href: '/ceo/reports/projects', icon: FolderKanban },
+      { label: 'System Settings', href: '/ceo/settings', icon: Settings }
+    ]
+  },
+  {
+    group: 'Clients & CRM',
+    items: [
+      { label: 'CRM Dashboard', href: '/ceo/crm', icon: Target },
+      { label: 'Sales Leads', href: '/ceo/crm/leads', icon: Target },
+      { label: 'Client Accounts', href: '/ceo/clients', icon: Users },
+      { label: 'Client Onboarding', href: '/ceo/onboarding', icon: UserCheck },
+      { label: 'Quotations', href: '/ceo/quotations', icon: FileText }
+    ]
+  },
+  {
+    group: 'Engineering & Projects',
+    items: [
+      { label: 'Projects Hub', href: '/ceo/projects', icon: FolderKanban },
+      { label: 'Project Calendar', href: '/ceo/projects/calendar', icon: CalendarDays },
+      { label: 'Project Milestones', href: '/ceo/projects/milestones', icon: CheckSquare },
+      { label: 'Task Management', href: '/ceo/tasks', icon: Target },
+      { label: 'Project Documents', href: '/ceo/projects/documents', icon: FileText }
+    ]
+  },
+  {
+    group: 'Finance & Treasury',
+    items: [
+      { label: 'Finance Overview', href: '/ceo/finance', icon: CreditCard },
+      { label: 'Customer Invoices', href: '/ceo/accounting/invoices', icon: ReceiptText },
+      { label: 'Credit Notes', href: '/ceo/accounting/credit-notes', icon: FileText },
+      { label: 'Company Expenses', href: '/ceo/accounting/expenses', icon: ReceiptIndianRupee },
+      { label: 'Accounting Reports', href: '/ceo/accounting/reports', icon: BarChart3 },
+      { label: 'Payment Records', href: '/ceo/payments', icon: CreditCard },
+      { label: 'Client Refunds', href: '/ceo/refunds', icon: RotateCcw }
+    ]
+  },
+  {
+    group: 'Workforce & Operations',
+    items: [
+      { label: 'Employees Directory', href: '/ceo/employees', icon: Users },
+      { label: 'Departments', href: '/ceo/organization/departments', icon: Building2 },
+      { label: 'Designations', href: '/ceo/organization/designations', icon: CheckSquare },
+      { label: 'HR Directory', href: '/ceo/hr-directory', icon: Users },
+      { label: 'Attendance Management', href: '/ceo/attendance', icon: Clock },
+      { label: 'Leave Management', href: '/ceo/leave-management', icon: CalendarDays },
+      { label: 'Payroll Overview', href: '/ceo/payroll', icon: Wallet },
+      { label: 'Salary Structures', href: '/ceo/salary-structures', icon: Wallet },
+      { label: 'Work Schedules', href: '/ceo/work-schedules', icon: Clock },
+      { label: 'Company Holidays', href: '/ceo/holidays', icon: CalendarDays }
+    ]
+  }
+];
+
+// 2. ADMIN PORTAL NAVIGATION
+const ADMIN_NAV_TREE = [
+  {
+    group: 'Admin Portal',
+    items: [
+      { label: 'Admin Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+      { label: 'Team Chat', href: '/admin/chat', icon: MessageSquare },
+      { label: 'Employees', href: '/admin/employees', icon: Users },
+      { label: 'Add Employee', href: '/admin/employees/add', icon: UserCheck },
+      { label: 'Departments', href: '/admin/organization/departments', icon: Building2 },
+      { label: 'Designations', href: '/admin/organization/designations', icon: CheckSquare },
+      { label: 'Attendance', href: '/admin/attendance', icon: Clock },
+      { label: 'Leave Management', href: '/admin/leave-management', icon: CalendarDays },
+      { label: 'Work Schedules', href: '/admin/work-schedules', icon: Clock },
+      { label: 'Projects', href: '/admin/projects', icon: FolderKanban },
+      { label: 'Tasks', href: '/admin/tasks', icon: Target },
+      { label: 'Clients', href: '/admin/clients', icon: Users },
+      { label: 'Invoices', href: '/admin/invoices', icon: ReceiptText },
+      { label: 'Finance', href: '/admin/finance', icon: CreditCard },
+      { label: 'Payments', href: '/admin/payments', icon: CreditCard },
+      { label: 'Payroll', href: '/admin/payroll', icon: Wallet },
+      { label: 'Reports', href: '/admin/reports', icon: BarChart3 },
+      { label: 'Notifications', href: '/admin/notifications', icon: Bell },
+      { label: 'Settings', href: '/admin/settings', icon: Settings },
+      { label: 'Roles & Permissions', href: '/admin/roles-permissions', icon: ShieldCheck },
+      { label: 'Audit Logs', href: '/admin/audit-logs', icon: Megaphone }
+    ]
+  }
+];
+
+// 3. HR MANAGER NAVIGATION
+const HR_NAV_TREE = [
+  {
+    group: 'HR Portal',
+    items: [
+      { label: 'HR Dashboard', href: '/hr/dashboard', icon: LayoutDashboard },
+      { label: 'Team Chat', href: '/hr/chat', icon: MessageSquare },
+      { label: 'Employees', href: '/hr/employees', icon: Users },
+      { label: 'Add Employee', href: '/hr/employees/new', icon: UserCheck },
+      { label: 'Departments', href: '/hr/organization/departments', icon: Building2 },
+      { label: 'Designations', href: '/hr/organization/designations', icon: CheckSquare },
+      { label: 'Attendance', href: '/hr/attendance', icon: Clock },
+      { label: 'Leave Requests', href: '/hr/leave-requests', icon: FileText },
+      { label: 'Holidays', href: '/hr/holidays', icon: CalendarDays },
+      { label: 'Payroll', href: '/hr/payroll', icon: Wallet },
+      { label: 'Expense Claims', href: '/hr/claims', icon: ReceiptText },
+      { label: 'Performance', href: '/hr/performance', icon: BarChart3 },
+      { label: 'Reports', href: '/hr/reports', icon: BarChart3 },
+      { label: 'Notifications', href: '/hr/notifications', icon: Bell },
+      { label: 'Settings', href: '/hr/settings', icon: Settings }
+    ]
+  }
+];
+
+// 4. PROJECT MANAGER NAVIGATION
+const PM_NAV_TREE = [
+  {
+    group: 'Project Manager Portal',
+    items: [
+      { label: 'PM Dashboard', href: '/project-manager/dashboard', icon: LayoutDashboard },
+      { label: 'Team Chat', href: '/project-manager/chat', icon: MessageSquare },
+      { label: 'Projects', href: '/project-manager/projects', icon: FolderKanban },
+      { label: 'Tasks', href: '/project-manager/tasks', icon: Target },
+      { label: 'Team', href: '/project-manager/team', icon: Users },
+      { label: 'Clients', href: '/project-manager/clients', icon: Users },
+      { label: 'Milestones', href: '/project-manager/milestones', icon: CheckSquare },
+      { label: 'Attendance', href: '/project-manager/attendance', icon: Clock },
+      { label: 'Timesheets', href: '/project-manager/timesheets', icon: Clock },
+      { label: 'Leave Requests', href: '/project-manager/leave', icon: CalendarDays },
+      { label: 'Expense Claims', href: '/project-manager/claims', icon: ReceiptText },
+      { label: 'Reports', href: '/project-manager/reports', icon: BarChart3 },
+      { label: 'Notifications', href: '/project-manager/notifications', icon: Bell },
+      { label: 'Settings', href: '/project-manager/settings', icon: Settings }
+    ]
+  }
+];
+
+// 5. TEAM LEADER NAVIGATION
+const TL_NAV_TREE = [
+  {
+    group: 'Team Leader Portal',
+    items: [
+      { label: 'Leader Dashboard', href: '/team-leader/dashboard', icon: LayoutDashboard },
+      { label: 'Team Chat', href: '/team-leader/chat', icon: MessageSquare }
+    ]
+  },
+  {
+    group: 'Team & Workforce',
+    items: [
+      { label: 'Project Teams', href: '/team-leader/project-teams', icon: Users },
+      { label: 'Project Assignments', href: '/team-leader/assignments', icon: CheckSquare }
+    ]
+  },
+  {
+    group: 'Projects & Execution',
+    items: [
+      { label: 'Tasks', href: '/team-leader/tasks', icon: Target },
+      { label: 'Projects', href: '/team-leader/projects', icon: FolderKanban },
+      { label: 'Attendance', href: '/team-leader/attendance', icon: Clock },
+      { label: 'Leave Requests', href: '/team-leader/leave', icon: CalendarDays },
+      { label: 'Expense Claims', href: '/team-leader/claims', icon: ReceiptText },
+      { label: 'Notifications', href: '/team-leader/notifications', icon: Bell },
+      { label: 'Settings', href: '/team-leader/settings', icon: Settings }
+    ]
+  }
+];
+
+// 6. EMPLOYEE USER PORTAL NAVIGATION
+const EMPLOYEE_NAV_TREE = [
+  {
+    group: 'Employee Portal',
+    items: [
+      { label: 'Dashboard', href: '/employee/dashboard', icon: LayoutDashboard },
+      { label: 'Team Chat', href: '/employee/chat', icon: MessageSquare },
+      { label: 'My Profile', href: '/employee/profile', icon: Users },
+      { label: 'Attendance', href: '/employee/attendance', icon: Clock },
+      { label: 'Leave Request', href: '/employee/leave', icon: CalendarDays },
+      { label: 'Leave History', href: '/employee/leave-history', icon: CalendarDays },
+      { label: 'Work Schedules', href: '/employee/work-schedules', icon: Clock },
+      { label: 'My Tasks', href: '/employee/tasks', icon: Target },
+      { label: 'My Projects', href: '/employee/projects', icon: FolderKanban },
+      { label: 'Timesheets', href: '/employee/timesheets', icon: Clock },
+      { label: 'Payments', href: '/employee/payments', icon: Wallet },
+      { label: 'Expense Claims', href: '/employee/claims', icon: ReceiptText },
+      { label: 'Notifications', href: '/employee/notifications', icon: Bell },
+      { label: 'Settings', href: '/employee/settings', icon: Settings }
+    ]
+  }
+];
+
+// 7. FINANCE MANAGER NAVIGATION
+const FINANCE_NAV_TREE = [
+  {
+    group: 'Finance Manager Portal',
+    items: [
+      { label: 'Finance Dashboard', href: '/finance/dashboard', icon: LayoutDashboard },
+      { label: 'Team Chat', href: '/finance/chat', icon: MessageSquare },
+      { label: 'Attendance', href: '/finance/attendance', icon: Clock },
+      { label: 'Income', href: '/finance/income', icon: IndianRupee },
+      { label: 'Expenses', href: '/finance/expenses', icon: ReceiptIndianRupee },
+      { label: 'Expense Claims', href: '/finance/claims', icon: ReceiptText },
+      { label: 'Revenue', href: '/finance/revenue', icon: IndianRupee },
+      { label: 'Payments', href: '/finance/payments', icon: CreditCard },
+      { label: 'Invoices', href: '/finance/invoices', icon: ReceiptText },
+      { label: 'Payroll', href: '/finance/payroll', icon: Wallet },
+      { label: 'Employee Payments', href: '/finance/employee-payments', icon: Wallet },
+      { label: 'Leave Request', href: '/finance/leave', icon: CalendarDays },
+      { label: 'Clients', href: '/finance/clients', icon: Users },
+      { label: 'Reports', href: '/finance/reports', icon: BarChart3 },
+      { label: 'Notifications', href: '/finance/notifications', icon: Bell },
+      { label: 'Settings', href: '/finance/settings', icon: Settings }
+    ]
+  }
+];
+
+const ROLE_NAVIGATION_MAP = {
+  [ROLES.CEO]: CEO_ALL_TABS_NAV_TREE,
+  [ROLES.ADMIN]: ADMIN_NAV_TREE,
+  [ROLES.HR_MANAGER]: HR_NAV_TREE,
+  [ROLES.FINANCE_MANAGER]: FINANCE_NAV_TREE,
+  [ROLES.PROJECT_MANAGER]: PM_NAV_TREE,
+  [ROLES.TEAM_LEADER]: TL_NAV_TREE,
+  [ROLES.EMPLOYEE]: EMPLOYEE_NAV_TREE
+};
+
+export function Sidebar() {
+  const pathname = usePathname();
+  const { sidebarCollapsed, toggleSidebar, mobileSidebarOpen, setMobileSidebarOpen } = useUIStore();
+  const { user, logout } = useAuthStore();
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  // Extract active company slug from URL (e.g. 'vexatech')
+  const companySlug = extractCompanySlugFromPath(pathname);
+  const companyBrand = formatCompanyName(companySlug);
+
+  // Check current route prefix to detect the active portal realm (supporting both /admin and /[companySlug]/admin)
+  const isCeoRoute = pathname?.includes('/ceo');
+  const isAdminRoute = pathname?.includes('/admin');
+  const isHrRoute = pathname?.includes('/hr');
+  const isPmRoute = pathname?.includes('/project-manager');
+  const isTlRoute = pathname?.includes('/team-leader');
+  const isFinanceRoute = pathname?.includes('/finance');
+  const isEmployeeRoute = pathname?.includes('/employee');
+
+  const userRole = user?.role || (isAdminRoute ? ROLES.ADMIN : isCeoRoute ? ROLES.CEO : ROLES.EMPLOYEE);
+  const isCeo = userRole === ROLES.CEO || userRole === ROLES.ADMIN;
+
+  // Determine navigation tree based on portal route first (ONLY for CEO/Admin who can inspect any portal layout),
+  // otherwise lock strictly to the user's role-specific navigation tree
+  let navTree = ROLE_NAVIGATION_MAP[userRole] || EMPLOYEE_NAV_TREE;
+  let portalTitle = userRole === ROLES.EMPLOYEE ? 'EMPLOYEE PORTAL' :
+                    userRole === ROLES.HR_MANAGER ? 'HR MANAGER PORTAL' :
+                    userRole === ROLES.PROJECT_MANAGER ? 'PROJECT MANAGER PORTAL' :
+                    userRole === ROLES.TEAM_LEADER ? 'TEAM LEADER PORTAL' :
+                    userRole === ROLES.FINANCE_MANAGER ? 'FINANCE MANAGER PORTAL' : 'MANAGEMENT PORTAL';
+  let defaultDashboard = getCompanyRoleDashboard(companySlug, userRole);
+
+  if (isCeo) {
+    if (isCeoRoute) {
+      navTree = CEO_ALL_TABS_NAV_TREE;
+      portalTitle = 'CEO EXECUTIVE SUITE';
+      defaultDashboard = `/${companySlug}/ceo/dashboard`;
+    } else if (isAdminRoute) {
+      navTree = ADMIN_NAV_TREE;
+      portalTitle = 'ADMIN PORTAL';
+      defaultDashboard = `/${companySlug}/admin/dashboard`;
+    } else if (isHrRoute) {
+      navTree = HR_NAV_TREE;
+      portalTitle = 'HR MANAGER PORTAL';
+      defaultDashboard = `/${companySlug}/hr/dashboard`;
+    } else if (isPmRoute) {
+      navTree = PM_NAV_TREE;
+      portalTitle = 'PROJECT MANAGER PORTAL';
+      defaultDashboard = `/${companySlug}/project-manager/dashboard`;
+    } else if (isTlRoute) {
+      navTree = TL_NAV_TREE;
+      portalTitle = 'TEAM LEADER PORTAL';
+      defaultDashboard = `/${companySlug}/team-leader/dashboard`;
+    } else if (isFinanceRoute) {
+      navTree = FINANCE_NAV_TREE;
+      portalTitle = 'FINANCE MANAGER PORTAL';
+      defaultDashboard = `/${companySlug}/finance/dashboard`;
+    } else if (isEmployeeRoute) {
+      navTree = EMPLOYEE_NAV_TREE;
+      portalTitle = 'EMPLOYEE PORTAL';
+      defaultDashboard = `/${companySlug}/employee/dashboard`;
+    } else if (userRole === ROLES.CEO) {
+      navTree = CEO_ALL_TABS_NAV_TREE;
+      portalTitle = 'CEO EXECUTIVE SUITE';
+      defaultDashboard = `/${companySlug}/ceo/dashboard`;
+    }
+  }
+
+  // Prefix navigation item links with companySlug if current route is company-scoped or default to active company slug
+  const activeCompanySlug = companySlug || 'freelance-tech';
+  const isCompanyScoped = Boolean(pathname && (pathname.startsWith(`/${activeCompanySlug}/`) || pathname === `/${activeCompanySlug}`));
+  const resolveItemHref = (baseHref) => {
+    // If the user is currently browsing under a company prefix, always preserve the company prefix on all tabs
+    if (isCompanyScoped) {
+      if (baseHref.startsWith(`/${activeCompanySlug}`)) return baseHref;
+      return `/${activeCompanySlug}${baseHref.startsWith('/') ? baseHref : `/${baseHref}`}`;
+    }
+    return baseHref;
+  };
+
+  const handleCopyEmployeeLogin = () => {
+    if (typeof window !== 'undefined') {
+      const loginUrl = `${window.location.origin}/${companySlug}/employee/login`;
+      navigator.clipboard.writeText(loginUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    }
+  };
+
+  return (
+    <>
+      {/* Mobile Backdrop */}
+      {mobileSidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs lg:hidden"
+          onClick={() => setMobileSidebarOpen(false)}
+        />
+      )}
+
+      {/* Main Sidebar Shell: Deep Navy #101025 */}
+      <aside
+        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-[#101025] border-r border-[#1E1B4B] transition-all duration-300 ease-in-out ${
+          sidebarCollapsed ? 'w-20' : 'w-64'
+        } ${
+          mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
+      >
+        {/* Brand Header */}
+        <div className="h-16 flex items-center justify-between px-4 border-b border-[#1E1B4B]">
+          <Link href={defaultDashboard} className="flex items-center gap-3 overflow-hidden">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+              <img
+                src="/freelance-logo.png"
+                alt="Freelance Tech Logo"
+                className="w-8 h-8 object-contain"
+              />
+            </div>
+            {!sidebarCollapsed && (
+              <div className="flex flex-col truncate">
+                <span className="font-extrabold text-sm tracking-tight text-white leading-none">
+                  {companyBrand.main} <span className="text-[#6A00F4]">{companyBrand.highlight}</span>
+                </span>
+                <span className="text-[10px] uppercase font-bold tracking-wider text-purple-300 mt-1">
+                  {portalTitle}
+                </span>
+              </div>
+            )}
+          </Link>
+
+          <button
+            onClick={toggleSidebar}
+            className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#21163B] transition"
+            title={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+          >
+            {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          </button>
+        </div>
+
+        {/* Navigation Groups */}
+        <div className="flex-1 overflow-y-auto sidebar-scroll py-4 px-3 space-y-1">
+          {navTree.map((section, idx) => (
+            <div key={idx} className="space-y-1">
+              {section.items.map((item) => {
+                const IconComponent = item.icon;
+                const targetHref = resolveItemHref(item.href);
+                const isActive = pathname === targetHref || pathname === item.href;
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={targetHref}
+                    onClick={() => setMobileSidebarOpen(false)}
+                    title={sidebarCollapsed ? item.label : undefined}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all ${
+                      isActive
+                        ? 'bg-[#6A00F4] text-white shadow-xs font-semibold'
+                        : 'text-slate-300 hover:text-white hover:bg-[#21163B]'
+                    }`}
+                  >
+                    <IconComponent className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+
+        {/* Footer User Info Profile & Logout */}
+        <div className="p-3 border-t border-[#1E1B4B]">
+          <div className="flex items-center justify-between p-2 rounded-xl bg-[#14132B] border border-[#1E1B4B]">
+            <div className="flex items-center gap-2.5 overflow-hidden">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#6A00F4] to-[#D414A5] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                {user?.firstName ? user.firstName[0].toUpperCase() : 'U'}
+              </div>
+              {!sidebarCollapsed && (
+                <div className="truncate text-left">
+                  <div className="text-xs font-bold text-white truncate">
+                    {user?.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Corporate User'}
+                  </div>
+                  <div className="text-[10px] text-purple-300 truncate font-mono">
+                    {user?.email || 'authenticated'}
+                  </div>
+                </div>
+              )}
+            </div>
+            {!sidebarCollapsed && (
+              <button
+                onClick={logout}
+                title="Sign out of workspace"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/30 transition shrink-0 ml-1"
+              >
+                <ChevronRight className="w-4 h-4 rotate-180" />
+              </button>
+            )}
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+export default Sidebar;

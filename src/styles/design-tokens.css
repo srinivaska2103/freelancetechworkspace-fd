@@ -1,0 +1,55 @@
+:root {
+  /* Official Brand Colors */
+  --brand-purple: #6A00F4;
+  --brand-purple-hover: #5400C7;
+  --brand-magenta: #D414A5;
+  --brand-coral: #FF4B35;
+  --brand-orange: #FF9F0A;
+  --brand-navy: #15213D;
+
+  /* Global UI Colors */
+  --bg-main: #F7F7FB;
+  --bg-card: #FFFFFF;
+  --bg-sidebar: #101025;
+  --bg-sidebar-hover: #21163B;
+  --text-primary: #17172B;
+  --text-secondary: #71718A;
+  --border-color: #E8E6F0;
+  --input-bg: #FAFAFC;
+  --btn-primary: #6A00F4;
+  --btn-primary-hover: #5400C7;
+  --bg-selected: #F2EAFE;
+
+  /* Status Tokens */
+  --status-success-bg: #DCFCE7;
+  --status-success-text: #15803D;
+  --status-pending-bg: #FEF3C7;
+  --status-pending-text: #B45309;
+  --status-inprogress-bg: #F2EAFE;
+  --status-inprogress-text: #6A00F4;
+  --status-rejected-bg: #FEE2E2;
+  --status-rejected-text: #DC2626;
+  --status-cancelled-bg: #F1F5F9;
+  --status-cancelled-text: #64748B;
+  --status-processing-bg: #FCE7F3;
+  --status-processing-text: #BE185D;
+  --status-info-bg: #DBEAFE;
+  --status-info-text: #1D4ED8;
+
+  /* Official Brand Gradient */
+  --brand-gradient: linear-gradient(110deg, #6A00F4 0%, #D414A5 45%, #FF4B35 75%, #FF9F0A 100%);
+  --brand-gradient-hover: linear-gradient(110deg, #5400C7 0%, #BD0F92 45%, #E63D28 75%, #E58E00 100%);
+}
+
+.dark {
+  --bg-main: #0B0A17;
+  --bg-card: #14132B;
+  --bg-sidebar: #0C0B1B;
+  --bg-sidebar-hover: #1E1B38;
+  --text-primary: #F7F7FB;
+  --text-secondary: #9E9DB5;
+  --border-color: #262447;
+  --input-bg: #1A1835;
+  --bg-selected: #2A1F52;
+}
+
