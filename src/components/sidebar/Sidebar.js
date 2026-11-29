@@ -4,6 +4,7 @@ import { useUIStore, useAuthStore } from '@/store';
 import { useCompanyStore } from '@/store/companyStore';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { ROLES } from '@/constants/permissions';
 import { extractCompanySlugFromPath, extractActiveCompanySlug, formatCompanyName, getCompanyRoleDashboard } from '@/utils/companyHelper';
@@ -445,10 +446,13 @@ export function Sidebar() {
         {/* Brand Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-[#1E1B4B]">
           <Link href={defaultDashboard} className="flex items-center gap-3 overflow-hidden">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-white/5 border border-white/10 p-1">
-              <img
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-white/5 border border-white/10 p-1 relative">
+              <Image
                 src={effectiveLogoUrl}
                 alt="Company Logo"
+                width={36}
+                height={36}
+                unoptimized
                 className="w-full h-full object-contain rounded-lg"
               />
             </div>
