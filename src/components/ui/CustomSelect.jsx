@@ -152,7 +152,7 @@ export function CustomSelect({
       {/* Modern Popover Panel */}
       {isOpen && (
         <div
-          className={`absolute left-0 right-0 z-50 max-h-64 overflow-hidden flex flex-col bg-white dark:bg-[#14132B] rounded-2xl border border-[#E8E6F0] dark:border-[#262447] shadow-xl shadow-slate-900/10 p-1.5 animate-in fade-in zoom-in-95 duration-150 ${
+          className={`absolute left-0 right-0 z-[100] max-h-64 overflow-hidden flex flex-col bg-white dark:bg-[#14132B] rounded-2xl border border-slate-200 dark:border-[#262447] shadow-2xl shadow-slate-900/20 p-1.5 animate-in fade-in zoom-in-95 duration-150 ${
             dropdownPosition === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
           }`}
         >

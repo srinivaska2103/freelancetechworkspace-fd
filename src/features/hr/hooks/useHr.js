@@ -84,6 +84,17 @@ export function useHrMutations() {
     mutationFn: ({ id, status }) => hrService.updateEmployeeStatus(id, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['hr'] });
+      queryClient.invalidateQueries({ queryKey: ['ceo', 'users'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+    }
+  });
+
+  const deleteEmployeeMutation = useMutation({
+    mutationFn: (id) => hrService.deleteEmployee(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['hr'] });
+      queryClient.invalidateQueries({ queryKey: ['ceo', 'users'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
     }
   });
 
@@ -154,6 +165,7 @@ export function useHrMutations() {
     createEmployeeMutation,
     updateEmployeeMutation,
     updateEmployeeStatusMutation,
+    deleteEmployeeMutation,
     createDepartmentMutation,
     updateDepartmentMutation,
     deleteDepartmentMutation,

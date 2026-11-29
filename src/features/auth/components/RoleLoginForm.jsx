@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { extractCompanySlugFromPath, formatCompanyName } from '@/utils/companyHelper';
+import { extractCompanySlugFromPath, extractActiveCompanySlug, formatCompanyName } from '@/utils/companyHelper';
 import { ROLE_PORTALS, ROLE_PORTAL_LIST } from '@/constants/rolePortals';
 import { 
   Mail, 
@@ -29,7 +29,7 @@ export function RoleLoginForm({ portalRole = 'employee' }) {
   
   const pathname = usePathname();
   const router = useRouter();
-  const rawCompanySlug = extractCompanySlugFromPath(pathname);
+  const rawCompanySlug = extractActiveCompanySlug(pathname);
   const companySlug = rawCompanySlug || '';
   const companyBrand = formatCompanyName(companySlug || 'Workspace');
 

@@ -12,9 +12,13 @@ import {
   Download,
   Upload,
   Building2,
-  FolderKanban
+  FolderKanban,
+  CheckCircle2,
+  X,
+  FileCheck
 } from 'lucide-react';
 import { Modal } from '@/components/modals/Modal';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 export default function ProjectDocumentsPage() {
   const pathname = usePathname();
@@ -100,18 +104,18 @@ export default function ProjectDocumentsPage() {
         </div>
 
         <div className="w-full sm:w-auto text-xs">
-          <select
+          <CustomSelect
             value={projectIdFilter}
-            onChange={(e) => setProjectIdFilter(e.target.value)}
-            className="w-full sm:w-60 py-2 px-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#111827]"
-          >
-            <option value="">All Projects</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} ({p.projectCode})
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setProjectIdFilter(val)}
+            placeholder="All Projects"
+            searchable={true}
+            isClearable={true}
+            options={projects.map((p) => ({
+              value: p.id,
+              label: `${p.name} (${p.projectCode})`
+            }))}
+            className="w-full sm:w-64"
+          />
         </div>
       </div>
 
@@ -161,53 +165,74 @@ export default function ProjectDocumentsPage() {
         <Modal title="Upload Project Document" isOpen={isUploadModal} onClose={() => setIsUploadModal(false)}>
           <form onSubmit={handleUpload} className="space-y-4 text-xs">
             <div>
-              <label className="block font-semibold text-[#111827] mb-1">Target Project *</label>
-              <select
+              <CustomSelect
+                label="Target Project"
                 required
+                searchable={true}
+                placeholder="-- Choose Project --"
                 value={uploadProjectId}
-                onChange={(e) => setUploadProjectId(e.target.value)}
-                className="w-full p-2.5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC]"
-              >
-                <option value="">-- Choose Project --</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.projectCode})
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setUploadProjectId(val)}
+                options={projects.map((p) => ({
+                  value: p.id,
+                  label: `${p.name} (${p.projectCode})`
+                }))}
+              />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#111827] mb-1">Document Title</label>
+              <label className="block font-semibold text-[#111827] mb-1.5">Document Title (Optional)</label>
               <input
                 type="text"
                 placeholder="e.g. Master Service Agreement (MSA)"
                 value={docTitle}
                 onChange={(e) => setDocTitle(e.target.value)}
-                className="w-full p-2.5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]/20 focus:border-[#6A00F4] transition-all"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#111827] mb-1">Choose File *</label>
-              <input
-                type="file"
-                required
-                onChange={(e) => setDocFile(e.target.files?.[0] || null)}
-                className="w-full text-xs text-[#64748B]"
-              />
+              <label className="block font-semibold text-[#111827] mb-1.5">Choose File *</label>
+              <div className="relative border-2 border-dashed border-slate-200 hover:border-purple-400 rounded-2xl p-4 transition-all text-center bg-slate-50/50">
+                <input
+                  type="file"
+                  required
+                  id="projectDocFileInput"
+                  onChange={(e) => setDocFile(e.target.files?.[0] || null)}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+                <div className="flex flex-col items-center justify-center gap-1.5">
+                  <div className="w-10 h-10 rounded-xl bg-purple-50 text-[#6A00F4] flex items-center justify-center">
+                    <Upload className="w-5 h-5" />
+                  </div>
+                  {docFile ? (
+                    <div className="text-xs">
+                      <span className="font-bold text-slate-900">{docFile.name}</span>
+                      <span className="text-slate-400 block text-[11px]">({(docFile.size / 1024).toFixed(1)} KB)</span>
+                    </div>
+                  ) : (
+                    <div className="text-xs text-slate-500">
+                      <span className="font-semibold text-[#6A00F4]">Click to browse</span> or drag and drop
+                      <span className="block text-[11px] text-slate-400 mt-0.5">PDF, DOCX, XLSX, PNG, JPG (up to 15MB)</span>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setIsUploadModal(false)} className="px-3 py-2 border rounded-[10px]">
+            <div className="flex justify-end items-center gap-2.5 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setIsUploadModal(false)}
+                className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 transition cursor-pointer"
+              >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isUploadingDocument}
-                className="px-4 py-2 bg-[#2563EB] text-white font-semibold rounded-[10px]"
+                className="px-5 py-2 rounded-xl bg-[#6A00F4] hover:bg-[#5800CC] text-white text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isUploadingDocument ? 'Uploading...' : 'Upload File'}
+                {isUploadingDocument ? 'Uploading Document...' : 'Upload File'}
               </button>
             </div>
           </form>

@@ -50,13 +50,105 @@ export function extractCompanySlugFromPath(pathname) {
 }
 
 /**
+ * Extracts company slug from domain/host or path.
+ * Supports:
+ * - Path-based: /wipro/ceo/dashboard -> 'wipro'
+ * - Subdomain: workspace.wipro.in -> 'wipro'
+ * - Custom domain: wipro.com / app.wipro.com -> 'wipro'
+ * - Multi-tenant workspace subdomains: wipro.vexatech.in / wipro.localhost -> 'wipro'
+ */
+export function extractCompanySlugFromHostname(hostname) {
+  if (!hostname || typeof hostname !== 'string') return null;
+  const host = hostname.toLowerCase().split(':')[0]; // remove port
+
+  // Ignore direct IPs or localhost without tenant subdomain
+  if (host === 'localhost' || host === '127.0.0.1' || /^(\d{1,3}\.){3}\d{1,3}$/.test(host)) {
+    return null;
+  }
+
+  // Handle patterns:
+  // 1) workspace.<companySlug>.<tld> (e.g. workspace.wipro.in -> 'wipro')
+  // 2) <companySlug>.vexatech.in / <companySlug>.vexatech.com
+  // 3) <companySlug>.workspace.vexatech.in
+  // 4) <companySlug>.localhost:3000
+  const parts = host.split('.');
+
+  // If starts with "workspace." followed by company domain: workspace.wipro.in
+  if (parts[0] === 'workspace' && parts.length >= 3) {
+    const candidate = parts[1];
+    if (candidate && candidate !== 'vexatech' && candidate !== 'localhost') {
+      return candidate;
+    }
+  }
+
+  // If ends with vexatech.in / vexatech.com: e.g. wipro.vexatech.in
+  if (parts.length >= 3) {
+    const secondLast = parts[parts.length - 2];
+    if (secondLast === 'vexatech') {
+      const candidate = parts[0];
+      if (candidate !== 'www' && candidate !== 'api' && candidate !== 'app' && candidate !== 'workspace') {
+        return candidate;
+      }
+      if (candidate === 'workspace' && parts.length >= 4) {
+        return parts[1];
+      }
+    }
+  }
+
+  // Subdomain on localhost e.g. wipro.localhost
+  if (parts.length === 2 && parts[1] === 'localhost') {
+    return parts[0];
+  }
+
+  // Custom root or domain: e.g. wipro.in or wipro.com
+  // Exclude common platform domains
+  const ignoredDomains = ['vexatech', 'vercel', 'ngrok-free', 'azurewebsites', 'herokuapp'];
+  if (parts.length >= 2) {
+    const sld = parts[parts.length - 2];
+    if (!ignoredDomains.includes(sld)) {
+      return sld;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Extracts company slug from current environment (pathname or hostname).
+ */
+export function extractActiveCompanySlug(pathname = null, hostname = null) {
+  // 1. Check path first (highest specificity e.g. /wipro/ceo/dashboard)
+  if (pathname) {
+    const fromPath = extractCompanySlugFromPath(pathname);
+    if (fromPath) return fromPath;
+  }
+
+  // 2. In browser, check window.location.pathname if not provided
+  if (typeof window !== 'undefined') {
+    const path = pathname || window.location.pathname;
+    const fromPath = extractCompanySlugFromPath(path);
+    if (fromPath) return fromPath;
+
+    // 3. Check hostname: workspace.wipro.in, wipro.vexatech.in, etc.
+    const host = hostname || window.location.hostname;
+    const fromHost = extractCompanySlugFromHostname(host);
+    if (fromHost) return fromHost;
+  } else if (hostname) {
+    const fromHost = extractCompanySlugFromHostname(hostname);
+    if (fromHost) return fromHost;
+  }
+
+  return null;
+}
+
+/**
  * Builds the company-scoped role login path
  * CEO -> /[companySlug]/ceo/login
  * Admin -> /[companySlug]/admin/login
  * Others (HR, PM, TL, Finance, Employee) -> /[companySlug]/employee/login
  */
 export function getCompanyLoginRoute(companySlug = DEFAULT_COMPANY_SLUG, role = 'EMPLOYEE') {
-  const slug = companySlug || DEFAULT_COMPANY_SLUG;
+  const slug = companySlug || extractActiveCompanySlug() || DEFAULT_COMPANY_SLUG;
   if (role === 'CEO') return `/${slug}/ceo/login`;
   if (role === 'ADMIN') return `/${slug}/admin/login`;
   return `/${slug}/employee/login`;
@@ -86,7 +178,7 @@ export function formatCompanyName(companySlug = DEFAULT_COMPANY_SLUG) {
  * Builds company-scoped dashboard route based on user role
  */
 export function getCompanyRoleDashboard(companySlug = DEFAULT_COMPANY_SLUG, role = 'EMPLOYEE') {
-  const slug = companySlug || DEFAULT_COMPANY_SLUG;
+  const slug = companySlug || extractActiveCompanySlug() || DEFAULT_COMPANY_SLUG;
   switch (role) {
     case 'CEO':
       return `/${slug}/ceo/dashboard`;

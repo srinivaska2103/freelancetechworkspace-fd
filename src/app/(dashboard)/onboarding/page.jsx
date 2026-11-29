@@ -2,6 +2,8 @@
 
 import { useOnboarding } from '@/features/onboarding/hooks/useOnboarding';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { getRoleScopedPath } from '@/utils/routeHelper';
 import {
   UserCheck,
   Clock,
@@ -14,12 +16,14 @@ import {
   RefreshCw,
   Building2,
   Calendar,
-  AlertCircle
+  AlertCircle,
+  Trash2
 } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 
 export default function OnboardingOverviewPage() {
-  const { stats, isStatsLoading, onboardings, isOnboardingListLoading, refetchStats, refetchOnboardings } = useOnboarding({
+  const pathname = usePathname();
+  const { stats, isStatsLoading, onboardings, isOnboardingListLoading, refetchStats, refetchOnboardings, deleteOnboarding } = useOnboarding({
     limit: 6
   });
 
@@ -71,7 +75,7 @@ export default function OnboardingOverviewPage() {
             <RefreshCw className="w-4 h-4" />
           </button>
           <Link
-            href="/onboarding/new"
+            href={getRoleScopedPath(pathname, 'onboarding/new')}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-[#2563EB] hover:bg-[#5400C7] text-white text-xs font-semibold shadow-md shadow-[#6A00F4]/20 transition"
           >
             <Plus className="w-4 h-4" />
@@ -212,7 +216,7 @@ export default function OnboardingOverviewPage() {
               <p className="text-[11px] text-[#64748B]">Rigorous business safeguards enforced prior to project commencement.</p>
             </div>
             <Link
-              href="/onboarding/clients"
+              href={getRoleScopedPath(pathname, 'onboarding/clients')}
               className="text-xs font-semibold text-[#2563EB] hover:underline flex items-center gap-1"
             >
               <span>View All</span>
@@ -282,7 +286,7 @@ export default function OnboardingOverviewPage() {
             <p className="text-[11px] text-[#64748B]">Real-time pipeline progression from PostgreSQL.</p>
           </div>
           <Link
-            href="/onboarding/clients"
+            href={getRoleScopedPath(pathname, 'onboarding/clients')}
             className="text-xs font-semibold text-[#2563EB] hover:underline flex items-center gap-1"
           >
             <span>View All Records</span>
@@ -363,12 +367,30 @@ export default function OnboardingOverviewPage() {
                     </td>
                     <td className="py-3 px-3">{getStatusBadge(item.status)}</td>
                     <td className="py-3 px-3 text-right">
-                      <Link
-                        href={`/crm/clients/${item.clientId}`}
-                        className="text-xs font-semibold text-[#2563EB] hover:underline"
-                      >
-                        Manage
-                      </Link>
+                      <div className="flex items-center justify-end gap-2.5">
+                        <Link
+                          href={getRoleScopedPath(pathname, 'clients', item.clientId)}
+                          className="text-xs font-semibold text-[#2563EB] hover:underline"
+                        >
+                          Manage
+                        </Link>
+                        <button
+                          onClick={async () => {
+                            const name = item.client?.companyName || 'this client';
+                            if (window.confirm(`Are you sure you want to delete the onboarding record for "${name}"? This action cannot be undone.`)) {
+                              try {
+                                await deleteOnboarding(item.clientId);
+                              } catch (err) {
+                                alert(err?.response?.data?.message || 'Failed to delete onboarding record.');
+                              }
+                            }
+                          }}
+                          className="p-1 text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                          title="Delete Onboarding"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

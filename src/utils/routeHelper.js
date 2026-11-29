@@ -1,6 +1,6 @@
 'use client';
 
-import { DEFAULT_COMPANY_SLUG, extractCompanySlugFromPath } from '@/utils/companyHelper';
+import { DEFAULT_COMPANY_SLUG, extractCompanySlugFromPath, extractActiveCompanySlug } from '@/utils/companyHelper';
 
 /**
  * Resolves an internal route while strictly preserving the caller's role namespace.
@@ -14,16 +14,18 @@ import { DEFAULT_COMPANY_SLUG, extractCompanySlugFromPath } from '@/utils/compan
  * 3. If currently inside `/hr/...`, links remain inside `/hr/...`.
  *    - e.g. Employee profile -> `/{companySlug}/hr/employees/{id}`
  * 4. If currently inside `/employee/...`, links remain inside `/employee/...`.
- * 5. Company prefix (e.g. `/freelance-tech`) is automatically preserved.
+ * 5. Company prefix (e.g. `/freelance-tech` or `/wipro`) is automatically preserved.
  */
 export function getRoleScopedPath(pathname, targetModule, id = null) {
-  const companySlug = extractCompanySlugFromPath(pathname) || DEFAULT_COMPANY_SLUG;
+  const companySlug = extractActiveCompanySlug(pathname) || DEFAULT_COMPANY_SLUG;
   const isCeo = pathname?.includes('/ceo');
   const isAdmin = pathname?.includes('/admin');
   const isHr = pathname?.includes('/hr');
+  const isPm = pathname?.includes('/project-manager');
+  const isFinance = pathname?.includes('/finance');
   const isEmployee = pathname?.includes('/employee');
 
-  const currentRolePrefix = isCeo ? 'ceo' : isAdmin ? 'admin' : isHr ? 'hr' : isEmployee ? 'employee' : 'hr';
+  const currentRolePrefix = isCeo ? 'ceo' : isAdmin ? 'admin' : isPm ? 'project-manager' : isFinance ? 'finance' : isHr ? 'hr' : isEmployee ? 'employee' : 'crm';
 
   // Base prefix e.g. /freelance-tech/ceo
   const prefix = companySlug ? `/${companySlug}/${currentRolePrefix}` : `/${currentRolePrefix}`;
@@ -72,6 +74,18 @@ export function getRoleScopedPath(pathname, targetModule, id = null) {
         return `${prefix}/clients/${id}`;
       }
       return `${prefix}/clients`;
+
+    case 'onboarding':
+      if (id) {
+        return `${prefix}/onboarding/${id}`;
+      }
+      return `${prefix}/onboarding`;
+
+    case 'onboarding/new':
+      return `${prefix}/onboarding/new`;
+
+    case 'onboarding/clients':
+      return `${prefix}/onboarding/clients`;
 
     case 'projects':
       if (id) {

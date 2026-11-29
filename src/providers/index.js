@@ -5,8 +5,16 @@ import { QueryProvider } from './QueryProvider';
 import { ThemeProvider } from './ThemeProvider';
 import { ModernToastContainer, toast } from '@/components/common/Toast';
 import { ModernConfirmDialog, confirmModal } from '@/components/common/ConfirmDialog';
+import { useCompanyStore } from '@/store/companyStore';
 
 export default function Providers({ children }) {
+  const { fetchCompany } = useCompanyStore();
+
+  // Load active company branding & sync browser tab favicon
+  useEffect(() => {
+    fetchCompany();
+  }, [fetchCompany]);
+
   // Override window.alert and window.confirm with modern in-app toast & modal dialogs
   useEffect(() => {
     if (typeof window !== 'undefined') {

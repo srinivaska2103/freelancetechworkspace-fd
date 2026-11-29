@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useOnboarding } from '@/features/onboarding/hooks/useOnboarding';
 import { useCrm } from '@/features/crm/hooks/useCrm';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { getRoleScopedPath } from '@/utils/routeHelper';
 import {
   UserCheck,
   Search,
@@ -18,13 +20,15 @@ import {
   MoreVertical,
   Building2,
   Calendar,
-  IndianRupee
+  IndianRupee,
+  Trash2
 } from 'lucide-react';
 import { Modal } from '@/components/modals/Modal';
 import { confirmModal } from '@/components/common/ConfirmDialog';
 import { toast } from '@/components/common/Toast';
 
 export default function ClientOnboardingListPage() {
+  const pathname = usePathname();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -46,6 +50,8 @@ export default function ClientOnboardingListPage() {
     isCompleting,
     cancelOnboarding,
     isCancelling,
+    deleteOnboarding,
+    isDeleting,
     updateOnboarding
   } = useOnboarding({ page, limit: 10, search, status });
 
@@ -260,7 +266,7 @@ export default function ClientOnboardingListPage() {
                   <tr key={ob.id} className="hover:bg-[#F8FAFC] transition">
                     <td className="py-3 px-4">
                       <Link
-                        href={`/crm/clients/${ob.clientId}`}
+                        href={getRoleScopedPath(pathname, 'clients', ob.clientId)}
                         className="font-semibold text-[#111827] hover:text-[#2563EB] transition"
                       >
                         {ob.client?.companyName}

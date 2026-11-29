@@ -78,6 +78,12 @@ export const onboardingService = {
   cancelOnboarding: async (clientId, reason) => {
     const { data } = await apiClient.post(`/onboardings/client/${clientId}/cancel`, { reason });
     return data;
+  },
+
+  // Delete onboarding permanently
+  deleteOnboarding: async (clientId) => {
+    const { data } = await apiClient.delete(`/onboardings/client/${clientId}`);
+    return data;
   }
 };
 

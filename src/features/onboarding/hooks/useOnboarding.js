@@ -109,6 +109,15 @@ export function useOnboarding({ page = 1, limit = 10, search = '', status = '', 
     }
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (clientId) => onboardingService.deleteOnboarding(clientId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['onboardings'] });
+      queryClient.invalidateQueries({ queryKey: ['onboarding-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['client-onboarding'] });
+    }
+  });
+
   return {
     onboardings: listData?.data || [],
     pagination: listData?.pagination || { page: 1, limit: 10, total: 0, totalPages: 1 },
@@ -153,7 +162,10 @@ export function useOnboarding({ page = 1, limit = 10, search = '', status = '', 
     isCompleting: completeMutation.isPending,
 
     cancelOnboarding: cancelMutation.mutateAsync,
-    isCancelling: cancelMutation.isPending
+    isCancelling: cancelMutation.isPending,
+
+    deleteOnboarding: deleteMutation.mutateAsync,
+    isDeleting: deleteMutation.isPending
   };
 }
 

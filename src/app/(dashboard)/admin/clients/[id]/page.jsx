@@ -24,7 +24,9 @@ import {
   Upload,
   Clock,
   CheckCircle2,
-  IndianRupee
+  IndianRupee,
+  Download,
+  ExternalLink
 } from 'lucide-react';
 import { formatCurrency, formatDate } from '@/utils';
 import { Modal } from '@/components/modals/Modal';
@@ -36,7 +38,9 @@ export default function ClientProfilePage({ params }) {
   const companySlug = extractCompanySlugFromPath(pathname);
   const isCeo = pathname?.includes('/ceo');
   const isAdmin = pathname?.includes('/admin');
-  const roleBase = isCeo ? 'ceo' : isAdmin ? 'admin' : 'crm';
+  const isPm = pathname?.includes('/project-manager');
+  const isFinance = pathname?.includes('/finance');
+  const roleBase = isCeo ? 'ceo' : isAdmin ? 'admin' : isPm ? 'project-manager' : isFinance ? 'finance' : 'crm';
   const allClientsHref = companySlug ? `/${companySlug}/${roleBase}/clients` : `/${roleBase}/clients`;
 
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'projects' | 'payments' | 'invoices' | 'documents' | 'contacts'
@@ -122,6 +126,7 @@ export default function ClientProfilePage({ params }) {
       setIsUploadDocModal(false);
       setDocTitle('');
       setSelectedFile(null);
+      setActiveTab('documents');
       refetchClientDetail();
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to upload document');
@@ -501,26 +506,35 @@ export default function ClientProfilePage({ params }) {
             <p className="text-xs text-slate-400 py-8 text-center">No documents uploaded for this client yet.</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {clientDetail.documents.map((doc) => (
-                <div key={doc.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 text-xs flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <FileText className="w-8 h-8 text-[#6A00F4] shrink-0" />
-                    <div>
-                      <div className="font-semibold text-slate-900 dark:text-white">{doc.title}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">{formatDate(doc.createdAt)}</div>
+              {clientDetail.documents.map((doc) => {
+                const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:5000';
+                const fileDownloadUrl = doc.fileUrl?.startsWith('http') ? doc.fileUrl : (apiBase + doc.fileUrl);
+                return (
+                  <div key={doc.id} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 text-xs flex items-center justify-between hover:border-purple-300 transition-all shadow-xs">
+                    <div className="flex items-center gap-3 min-w-0 pr-2">
+                      <div className="p-2.5 rounded-xl bg-purple-50 text-[#6A00F4] shrink-0">
+                        <FileText className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 dark:text-white truncate" title={doc.title}>{doc.title}</div>
+                        <div className="text-[10px] text-slate-400 font-mono mt-0.5">{formatDate(doc.createdAt)}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <a
+                        href={fileDownloadUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-[#6A00F4] hover:border-purple-300 transition-colors cursor-pointer shadow-2xs text-[11px] font-semibold"
+                        title="View / Download document"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Download</span>
+                      </a>
                     </div>
                   </div>
-                  <a
-                    href={`http://localhost:5000${doc.fileUrl}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="p-2 text-slate-400 hover:text-[#6A00F4]"
-                    title="Download document"
-                  >
-                    ⬇
-                  </a>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

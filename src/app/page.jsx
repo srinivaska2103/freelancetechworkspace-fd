@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store';
 import { getRoleDefaultRoute } from '@/constants/permissions';
+import { getCompanyRoleDashboard, extractActiveCompanySlug } from '@/utils/companyHelper';
 import { Loader2 } from 'lucide-react';
 
 export default function HomePage() {
@@ -17,10 +18,18 @@ export default function HomePage() {
   useEffect(() => {
     if (!isLoading) {
       if (isAuthenticated && user?.role) {
-        const dest = getRoleDefaultRoute(user.role);
+        // Resolve company slug from user, domain, or environment
+        const companySlug = user?.company?.companySlug || user?.companySlug || extractActiveCompanySlug() || 'freelance-tech';
+        const dest = getCompanyRoleDashboard(companySlug, user.role);
         router.replace(dest);
       } else if (!isAuthenticated) {
-        router.replace('/signup');
+        // If domain-based (e.g. workspace.wipro.in), route to company login
+        const domainCompany = extractActiveCompanySlug();
+        if (domainCompany && domainCompany !== 'freelance-tech') {
+          router.replace(`/${domainCompany}/login`);
+        } else {
+          router.replace('/signup');
+        }
       }
     }
   }, [isLoading, isAuthenticated, user, router]);

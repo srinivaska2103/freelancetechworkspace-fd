@@ -15,7 +15,8 @@ import {
   Briefcase,
   Download,
   Copy,
-  Check
+  Check,
+  Trash2
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -57,7 +58,7 @@ export default function EmployeesListPage() {
   });
 
   const { data: departments } = useDepartments();
-  const { updateEmployeeStatusMutation } = useHrMutations();
+  const { updateEmployeeStatusMutation, deleteEmployeeMutation } = useHrMutations();
 
   const { user } = useAuth();
   const userRole = (user?.role || '').toUpperCase();
@@ -91,6 +92,34 @@ export default function EmployeesListPage() {
         refetch();
       } catch (err) {
         toast.error(err.response?.data?.message || err.message || `Failed to ${action} employee.`);
+      }
+    }
+  };
+
+  const handleDeleteEmployee = async (emp) => {
+    const empRole = (emp.user?.role || '').toUpperCase();
+    if (empRole === 'CEO') {
+      toast.error('The CEO account is protected and cannot be deleted.');
+      return;
+    }
+
+    const employeeName = `${emp.user?.firstName || ''} ${emp.user?.lastName || ''}`.trim() || emp.employeeCode;
+    const confirmed = await confirmModal(
+      `Are you sure you want to permanently delete employee "${employeeName}" (${emp.employeeCode})? This will permanently delete their account, workforce record, attendance, leave, and associations.`,
+      {
+        title: 'Delete Employee Account',
+        confirmText: 'Delete Permanently',
+        type: 'danger'
+      }
+    );
+
+    if (confirmed) {
+      try {
+        await deleteEmployeeMutation.mutateAsync(emp.id);
+        toast.success(`Employee ${employeeName} deleted successfully.`);
+        refetch();
+      } catch (err) {
+        toast.error(err.response?.data?.message || err.message || 'Failed to delete employee.');
       }
     }
   };
@@ -282,6 +311,15 @@ export default function EmployeesListPage() {
                         >
                           {emp.status === 'ACTIVE' ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
                         </button>
+                        {isExecutive && (emp.user?.role || '').toUpperCase() !== 'CEO' && (
+                          <button
+                            onClick={() => handleDeleteEmployee(emp)}
+                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                            title="Delete Employee Permanently"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

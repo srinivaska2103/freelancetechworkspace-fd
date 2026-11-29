@@ -1,11 +1,12 @@
 'use client';
 
 import { useUIStore, useAuthStore } from '@/store';
+import { useCompanyStore } from '@/store/companyStore';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ROLES } from '@/constants/permissions';
-import { extractCompanySlugFromPath, formatCompanyName, getCompanyRoleDashboard } from '@/utils/companyHelper';
+import { extractCompanySlugFromPath, extractActiveCompanySlug, formatCompanyName, getCompanyRoleDashboard } from '@/utils/companyHelper';
 import {
   LayoutDashboard,
   Users,
@@ -30,6 +31,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ShieldCheck,
   Share2,
   Copy,
@@ -37,76 +39,112 @@ import {
   MessageSquare
 } from 'lucide-react';
 
-// 1. CEO EXECUTIVE SUITE NAVIGATION (All Tabs & Modules across the whole system)
+// 1. CEO EXECUTIVE SUITE NAVIGATION (Parent & Child Categorized Navigation)
 const CEO_ALL_TABS_NAV_TREE = [
   {
     group: 'Executive Suite',
     items: [
       { label: 'CEO Dashboard', href: '/ceo/dashboard', icon: LayoutDashboard },
       { label: 'Team Chat', href: '/ceo/chat', icon: MessageSquare },
-      { label: 'User Accounts', href: '/ceo/users', icon: Users },
-      { label: 'Roles & Permissions', href: '/ceo/settings/roles-permissions', icon: ShieldCheck },
-      { label: 'Announcements', href: '/ceo/announcements', icon: Megaphone },
-      { label: 'Notifications Feed', href: '/ceo/notifications', icon: Bell }
+      {
+        label: 'Administration',
+        icon: ShieldCheck,
+        children: [
+          { label: 'User Accounts', href: '/ceo/users', icon: Users },
+          { label: 'Roles & Permissions', href: '/ceo/settings/roles-permissions', icon: ShieldCheck },
+          { label: 'Announcements', href: '/ceo/announcements', icon: Megaphone },
+          { label: 'Notifications Feed', href: '/ceo/notifications', icon: Bell },
+          { label: 'System Settings', href: '/ceo/settings', icon: Settings }
+        ]
+      }
     ]
   },
   {
-    group: 'Analytics & Strategic Reports',
+    group: 'Business Intelligence',
     items: [
-      { label: 'Reports Hub', href: '/ceo/reports', icon: BarChart3 },
-      { label: 'Business Performance', href: '/ceo/reports/business', icon: BarChart3 },
-      { label: 'Financial Analytics', href: '/ceo/reports/finance', icon: IndianRupee },
-      { label: 'Revenue Trends', href: '/ceo/revenue', icon: IndianRupee },
-      { label: 'Expense Reports', href: '/ceo/expenses', icon: ReceiptIndianRupee },
-      { label: 'Project Reports', href: '/ceo/reports/projects', icon: FolderKanban },
-      { label: 'System Settings', href: '/ceo/settings', icon: Settings }
+      {
+        label: 'Reports & Analytics',
+        icon: BarChart3,
+        children: [
+          { label: 'Reports Hub', href: '/ceo/reports', icon: BarChart3 },
+          { label: 'Business Performance', href: '/ceo/reports/business', icon: BarChart3 },
+          { label: 'Financial Analytics', href: '/ceo/reports/finance', icon: IndianRupee },
+          { label: 'Revenue Trends', href: '/ceo/revenue', icon: IndianRupee },
+          { label: 'Expense Reports', href: '/ceo/expenses', icon: ReceiptIndianRupee },
+          { label: 'Project Reports', href: '/ceo/reports/projects', icon: FolderKanban }
+        ]
+      }
     ]
   },
   {
-    group: 'Clients & CRM',
+    group: 'CRM & Sales',
     items: [
-      { label: 'CRM Dashboard', href: '/ceo/crm', icon: Target },
-      { label: 'Sales Leads', href: '/ceo/crm/leads', icon: Target },
-      { label: 'Client Accounts', href: '/ceo/clients', icon: Users },
-      { label: 'Client Onboarding', href: '/ceo/onboarding', icon: UserCheck },
-      { label: 'Quotations', href: '/ceo/quotations', icon: FileText }
+      {
+        label: 'Client Management',
+        icon: Target,
+        children: [
+          { label: 'CRM Dashboard', href: '/ceo/crm', icon: Target },
+          { label: 'Sales Leads', href: '/ceo/crm/leads', icon: Target },
+          { label: 'Client Accounts', href: '/ceo/clients', icon: Users },
+          { label: 'Client Onboarding', href: '/ceo/onboarding', icon: UserCheck },
+          { label: 'Quotations', href: '/ceo/quotations', icon: FileText }
+        ]
+      }
     ]
   },
   {
-    group: 'Engineering & Projects',
+    group: 'Engineering & Delivery',
     items: [
-      { label: 'Projects Hub', href: '/ceo/projects', icon: FolderKanban },
-      { label: 'Project Calendar', href: '/ceo/projects/calendar', icon: CalendarDays },
-      { label: 'Project Milestones', href: '/ceo/projects/milestones', icon: CheckSquare },
-      { label: 'Task Management', href: '/ceo/tasks', icon: Target },
-      { label: 'Project Documents', href: '/ceo/projects/documents', icon: FileText }
+      {
+        label: 'Projects & Tasks',
+        icon: FolderKanban,
+        children: [
+          { label: 'Projects Hub', href: '/ceo/projects', icon: FolderKanban },
+          { label: 'Project Calendar', href: '/ceo/projects/calendar', icon: CalendarDays },
+          { label: 'Project Milestones', href: '/ceo/projects/milestones', icon: CheckSquare },
+          { label: 'Task Management', href: '/ceo/tasks', icon: Target },
+          { label: 'Project Documents', href: '/ceo/projects/documents', icon: FileText }
+        ]
+      }
     ]
   },
   {
     group: 'Finance & Treasury',
     items: [
-      { label: 'Finance Overview', href: '/ceo/finance', icon: CreditCard },
-      { label: 'Customer Invoices', href: '/ceo/accounting/invoices', icon: ReceiptText },
-      { label: 'Credit Notes', href: '/ceo/accounting/credit-notes', icon: FileText },
-      { label: 'Company Expenses', href: '/ceo/accounting/expenses', icon: ReceiptIndianRupee },
-      { label: 'Accounting Reports', href: '/ceo/accounting/reports', icon: BarChart3 },
-      { label: 'Payment Records', href: '/ceo/payments', icon: CreditCard },
-      { label: 'Client Refunds', href: '/ceo/refunds', icon: RotateCcw }
+      {
+        label: 'Accounting & Billing',
+        icon: CreditCard,
+        children: [
+          { label: 'Finance Overview', href: '/ceo/finance', icon: CreditCard },
+          { label: 'Customer Invoices', href: '/ceo/accounting/invoices', icon: ReceiptText },
+          { label: 'Credit Notes', href: '/ceo/accounting/credit-notes', icon: FileText },
+          { label: 'Company Expenses', href: '/ceo/accounting/expenses', icon: ReceiptIndianRupee },
+          { label: 'Accounting Reports', href: '/ceo/accounting/reports', icon: BarChart3 },
+          { label: 'Payment Records', href: '/ceo/payments', icon: CreditCard },
+          { label: 'Client Refunds', href: '/ceo/refunds', icon: RotateCcw }
+        ]
+      }
     ]
   },
   {
-    group: 'Workforce & Operations',
+    group: 'Human Capital',
     items: [
-      { label: 'Employees Directory', href: '/ceo/employees', icon: Users },
-      { label: 'Departments', href: '/ceo/organization/departments', icon: Building2 },
-      { label: 'Designations', href: '/ceo/organization/designations', icon: CheckSquare },
-      { label: 'HR Directory', href: '/ceo/hr-directory', icon: Users },
-      { label: 'Attendance Management', href: '/ceo/attendance', icon: Clock },
-      { label: 'Leave Management', href: '/ceo/leave-management', icon: CalendarDays },
-      { label: 'Payroll Overview', href: '/ceo/payroll', icon: Wallet },
-      { label: 'Salary Structures', href: '/ceo/salary-structures', icon: Wallet },
-      { label: 'Work Schedules', href: '/ceo/work-schedules', icon: Clock },
-      { label: 'Company Holidays', href: '/ceo/holidays', icon: CalendarDays }
+      {
+        label: 'Workforce & HR',
+        icon: Users,
+        children: [
+          { label: 'Employees Directory', href: '/ceo/employees', icon: Users },
+          { label: 'Departments', href: '/ceo/organization/departments', icon: Building2 },
+          { label: 'Designations', href: '/ceo/organization/designations', icon: CheckSquare },
+          { label: 'HR Directory', href: '/ceo/hr-directory', icon: Users },
+          { label: 'Attendance Management', href: '/ceo/attendance', icon: Clock },
+          { label: 'Leave Management', href: '/ceo/leave-management', icon: CalendarDays },
+          { label: 'Payroll Overview', href: '/ceo/payroll', icon: Wallet },
+          { label: 'Salary Structures', href: '/ceo/salary-structures', icon: Wallet },
+          { label: 'Work Schedules', href: '/ceo/work-schedules', icon: Clock },
+          { label: 'Company Holidays', href: '/ceo/holidays', icon: CalendarDays }
+        ]
+      }
     ]
   }
 ];
@@ -280,10 +318,23 @@ export function Sidebar() {
   const pathname = usePathname();
   const { sidebarCollapsed, toggleSidebar, mobileSidebarOpen, setMobileSidebarOpen } = useUIStore();
   const { user, logout } = useAuthStore();
+  const { company, fetchCompany } = useCompanyStore();
   const [copiedLink, setCopiedLink] = useState(false);
+  const [expandedParents, setExpandedParents] = useState({});
 
-  // Extract active company slug from URL (e.g. 'vexatech')
-  const companySlug = extractCompanySlugFromPath(pathname);
+  useEffect(() => {
+    fetchCompany();
+  }, [fetchCompany]);
+
+  const toggleParent = (label) => {
+    setExpandedParents((prev) => ({
+      ...prev,
+      [label]: !prev[label]
+    }));
+  };
+
+  // Extract active company slug from URL path, domain, or user context (e.g. 'wipro')
+  const companySlug = extractActiveCompanySlug(pathname) || user?.company?.companySlug || user?.companySlug || 'freelance-tech';
   const companyBrand = formatCompanyName(companySlug);
 
   // Check current route prefix to detect the active portal realm (supporting both /admin and /[companySlug]/admin)
@@ -344,12 +395,15 @@ export function Sidebar() {
     }
   }
 
-  // Prefix navigation item links with companySlug if current route is company-scoped or default to active company slug
+  // Prefix navigation item links with companySlug if current route is company-scoped or domain-scoped
   const activeCompanySlug = companySlug || 'freelance-tech';
-  const isCompanyScoped = Boolean(pathname && (pathname.startsWith(`/${activeCompanySlug}/`) || pathname === `/${activeCompanySlug}`));
+  const isCompanyScoped = Boolean(
+    (pathname && (pathname.startsWith(`/${activeCompanySlug}/`) || pathname === `/${activeCompanySlug}`)) ||
+    (extractActiveCompanySlug(pathname) === activeCompanySlug)
+  );
   const resolveItemHref = (baseHref) => {
-    // If the user is currently browsing under a company prefix, always preserve the company prefix on all tabs
-    if (isCompanyScoped) {
+    // Always preserve company slug prefix on all tabs when scoped to a company
+    if (isCompanyScoped && activeCompanySlug) {
       if (baseHref.startsWith(`/${activeCompanySlug}`)) return baseHref;
       return `/${activeCompanySlug}${baseHref.startsWith('/') ? baseHref : `/${baseHref}`}`;
     }
@@ -364,6 +418,11 @@ export function Sidebar() {
       setTimeout(() => setCopiedLink(false), 2500);
     }
   };
+
+  const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:5000';
+  const effectiveLogoUrl = company?.logoUrl
+    ? (company.logoUrl.startsWith('http') ? company.logoUrl : `${apiBase}${company.logoUrl}`)
+    : '/freelance-logo.png';
 
   return (
     <>
@@ -386,11 +445,11 @@ export function Sidebar() {
         {/* Brand Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-[#1E1B4B]">
           <Link href={defaultDashboard} className="flex items-center gap-3 overflow-hidden">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-white/5 border border-white/10 p-1">
               <img
-                src="/freelance-logo.png"
-                alt="Freelance Tech Logo"
-                className="w-8 h-8 object-contain"
+                src={effectiveLogoUrl}
+                alt="Company Logo"
+                className="w-full h-full object-contain rounded-lg"
               />
             </div>
             {!sidebarCollapsed && (
@@ -420,6 +479,70 @@ export function Sidebar() {
             <div key={idx} className="space-y-1">
               {section.items.map((item) => {
                 const IconComponent = item.icon;
+
+                // Parent with children
+                if (item.children && item.children.length > 0) {
+                  const isAnyChildActive = item.children.some(
+                    (child) => pathname === resolveItemHref(child.href) || pathname === child.href
+                  );
+                  const isExpanded = expandedParents[item.label] ?? isAnyChildActive;
+
+                  return (
+                    <div key={item.label} className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleParent(item.label)}
+                        title={sidebarCollapsed ? item.label : undefined}
+                        className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                          isAnyChildActive
+                            ? 'text-white bg-[#1A163B] font-semibold'
+                            : 'text-slate-300 hover:text-white hover:bg-[#21163B]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 truncate">
+                          <IconComponent className={`w-4 h-4 shrink-0 ${isAnyChildActive ? 'text-[#A855F7]' : 'text-slate-400'}`} />
+                          {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                        </div>
+                        {!sidebarCollapsed && (
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform duration-200 ${
+                              isExpanded ? 'rotate-180 text-white' : ''
+                            }`}
+                          />
+                        )}
+                      </button>
+
+                      {/* Child Submenu */}
+                      {!sidebarCollapsed && isExpanded && (
+                        <div className="pl-4 pr-1 py-1 space-y-1 border-l-2 border-[#2E285C] ml-4 transition-all">
+                          {item.children.map((child) => {
+                            const ChildIcon = child.icon;
+                            const childHref = resolveItemHref(child.href);
+                            const isChildActive = pathname === childHref || pathname === child.href;
+
+                            return (
+                              <Link
+                                key={child.href}
+                                href={childHref}
+                                onClick={() => setMobileSidebarOpen(false)}
+                                className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                                  isChildActive
+                                    ? 'bg-[#6A00F4] text-white shadow-xs font-semibold'
+                                    : 'text-slate-400 hover:text-white hover:bg-[#21163B]'
+                                }`}
+                              >
+                                <ChildIcon className={`w-3.5 h-3.5 shrink-0 ${isChildActive ? 'text-white' : 'text-slate-400'}`} />
+                                <span className="truncate">{child.label}</span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                // Standard Single Navigation Item
                 const targetHref = resolveItemHref(item.href);
                 const isActive = pathname === targetHref || pathname === item.href;
 

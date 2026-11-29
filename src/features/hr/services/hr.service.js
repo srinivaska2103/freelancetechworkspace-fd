@@ -38,6 +38,11 @@ export const hrService = {
     return res.data?.data || res.data;
   },
 
+  deleteEmployee: async (id) => {
+    const res = await api.delete(`/employees/${id}`);
+    return res.data?.data || res.data;
+  },
+
   // Departments
   listDepartments: async (params = {}) => {
     const res = await api.get('/departments', { params });

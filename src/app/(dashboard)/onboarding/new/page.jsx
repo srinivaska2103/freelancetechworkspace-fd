@@ -136,7 +136,7 @@ export default function NewOnboardingWizardPage() {
         });
       }
 
-      router.push('/onboarding/clients');
+      router.push(getRoleScopedPath(pathname, 'onboarding/clients'));
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to initiate onboarding');
     }
@@ -153,7 +153,7 @@ export default function NewOnboardingWizardPage() {
           </p>
         </div>
         <Link
-          href="/onboarding/clients"
+          href={getRoleScopedPath(pathname, 'onboarding/clients')}
           className="text-xs font-semibold text-[#64748B] hover:text-[#111827] flex items-center gap-1"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -229,7 +229,7 @@ export default function NewOnboardingWizardPage() {
                 />
                 <div className="mt-1 text-[10px] text-[#64748B]">
                   Client not listed?{' '}
-                  <Link href="/crm/clients" className="text-[#2563EB] font-semibold hover:underline">
+                  <Link href={getRoleScopedPath(pathname, 'clients')} className="text-[#2563EB] font-semibold hover:underline">
                     Add new client in CRM
                   </Link>
                 </div>

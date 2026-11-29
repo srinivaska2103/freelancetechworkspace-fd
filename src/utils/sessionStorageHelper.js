@@ -82,6 +82,7 @@ export function setActiveSession(user, accessToken, refreshToken = null) {
     const role = user?.role || 'EMPLOYEE';
     const realm = role.toLowerCase();
     const companyId = user?.companyId || user?.company?.id || null;
+    const companySlug = user?.company?.companySlug || user?.companySlug || null;
 
     if (accessToken) {
       sessionStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
@@ -95,6 +96,9 @@ export function setActiveSession(user, accessToken, refreshToken = null) {
     sessionStorage.setItem(STORAGE_KEYS.PORTAL_SESSION, realm);
     if (companyId) {
       sessionStorage.setItem('vexa_company_id', companyId);
+    }
+    if (companySlug) {
+      sessionStorage.setItem('vexa_company_slug', companySlug);
     }
 
     // Clean legacy localStorage to prevent cross-tab leaks
@@ -120,6 +124,7 @@ export function clearActiveSession() {
     sessionStorage.removeItem(STORAGE_KEYS.PORTAL_SESSION);
     sessionStorage.removeItem(STORAGE_KEYS.TAB_SESSION_ID);
     sessionStorage.removeItem('vexa_company_id');
+    sessionStorage.removeItem('vexa_company_slug');
 
     localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
     localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);

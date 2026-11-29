@@ -1,15 +1,70 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore';
+import { useCompanyStore } from '@/store/companyStore';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ChangePasswordForm } from '@/features/auth/components/ChangePasswordForm';
-import { User, Lock, Shield, Mail, Phone, Building2, BadgeCheck } from 'lucide-react';
+import { User, Lock, Shield, Mail, Phone, Building2, BadgeCheck, Upload, Image as ImageIcon, CheckCircle2, Sparkles } from 'lucide-react';
 import { StatusBadge } from '@/components/common/DisplayElements';
+import api from '@/services/api';
 
 export default function SettingsPage() {
   const { user } = useAuthStore();
+  const { company, fetchCompany, setCompany } = useCompanyStore();
   const [activeTab, setActiveTab] = useState('profile');
+  const isCeoOrAdmin = ['CEO', 'ADMIN'].includes((user?.role || '').toUpperCase());
+
+  // Company Logo Upload State
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoPreview, setLogoPreview] = useState(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadMsg, setUploadMsg] = useState(null);
+
+  useEffect(() => {
+    fetchCompany();
+  }, [fetchCompany]);
+
+  const handleLogoSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setLogoFile(file);
+      setLogoPreview(URL.createObjectURL(file));
+      setUploadMsg(null);
+    }
+  };
+
+  const handleUploadLogo = async (e) => {
+    e.preventDefault();
+    if (!logoFile) return;
+
+    setUploadingLogo(true);
+    setUploadMsg(null);
+
+    const formData = new FormData();
+    formData.append('logo', logoFile);
+
+    try {
+      const res = await api.post('/company/logo', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      if (res?.data?.success && res.data.data?.company) {
+        setCompany(res.data.data.company);
+        setUploadMsg({ type: 'success', text: 'Company logo updated! It now appears on the sidebar and browser tab.' });
+        setLogoFile(null);
+      }
+    } catch (err) {
+      setUploadMsg({ type: 'error', text: err.response?.data?.message || 'Failed to upload company logo.' });
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
+  const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:5000';
+  const currentLogoUrl = company?.logoUrl
+    ? (company.logoUrl.startsWith('http') ? company.logoUrl : `${apiBase}${company.logoUrl}`)
+    : '/freelance-logo.png';
 
   return (
     <div className="space-y-6">
@@ -23,7 +78,7 @@ export default function SettingsPage() {
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
         <button
           onClick={() => setActiveTab('profile')}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
             activeTab === 'profile'
               ? 'bg-[#6A00F4] text-white shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -33,9 +88,23 @@ export default function SettingsPage() {
           <span>Employee Profile</span>
         </button>
 
+        {isCeoOrAdmin && (
+          <button
+            onClick={() => setActiveTab('branding')}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              activeTab === 'branding'
+                ? 'bg-[#6A00F4] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Building2 className="w-3.5 h-3.5" />
+            <span>Company Branding & Logo</span>
+          </button>
+        )}
+
         <button
           onClick={() => setActiveTab('security')}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
             activeTab === 'security'
               ? 'bg-[#6A00F4] text-white shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -51,7 +120,7 @@ export default function SettingsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Identity Card */}
           <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col items-center text-center">
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white text-2xl font-black flex items-center justify-center shadow-lg shadow-[#6A00F4]/20 mb-4">
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white text-2xl font-black flex items-center justify-center shadow-lg shadow-[#6A00F4]/20 mb-4">
               {user?.firstName?.[0] || 'V'}
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -109,6 +178,93 @@ export default function SettingsPage() {
             <p className="text-[11px] text-slate-400 pt-2">
               Note: Department re-assignments and privileged role promotions require authorization by the CEO or HR Manager in the Employee Management module.
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Company Branding Tab (CEO & Admin) */}
+      {activeTab === 'branding' && isCeoOrAdmin && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Current Logo Preview */}
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col items-center text-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Active Company Logo</span>
+            <div className="w-28 h-28 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-center p-3 overflow-hidden shadow-inner mb-4">
+              <img
+                src={logoPreview || currentLogoUrl}
+                alt="Company Logo Preview"
+                className="max-w-full max-h-full object-contain"
+              />
+            </div>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              {company?.companyName || 'Freelance Tech'}
+            </h3>
+            <span className="text-[11px] font-mono text-purple-600 dark:text-purple-400 mt-0.5">
+              Slug: {company?.companySlug || 'freelance-tech'}
+            </span>
+            <p className="text-[11px] text-slate-400 mt-3">
+              This logo is rendered in the <strong>aside navigation bar</strong> and in your <strong>browser tab favicon</strong>.
+            </p>
+          </div>
+
+          {/* Logo Upload Form */}
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs lg:col-span-2 space-y-5">
+            <div>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">Upload New Company Logo</h4>
+              <p className="text-xs text-slate-500 mt-1">
+                Upload your official company emblem, favicon, or brand icon (PNG, JPG, SVG, ICO). Recommended size: 256x256 or square ratio.
+              </p>
+            </div>
+
+            {uploadMsg && (
+              <div
+                className={`p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2 ${
+                  uploadMsg.type === 'success'
+                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                    : 'bg-rose-50 border border-rose-200 text-rose-700'
+                }`}
+              >
+                {uploadMsg.type === 'success' && <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />}
+                <span>{uploadMsg.text}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleUploadLogo} className="space-y-4">
+              <div className="relative border-2 border-dashed border-slate-200 hover:border-purple-400 dark:border-slate-700 rounded-2xl p-6 transition-all text-center bg-slate-50/50 dark:bg-slate-950/40">
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/svg+xml,image/x-icon,image/webp"
+                  onChange={handleLogoSelect}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+                <div className="flex flex-col items-center justify-center gap-2">
+                  <div className="w-12 h-12 rounded-2xl bg-purple-50 text-[#6A00F4] flex items-center justify-center">
+                    <Upload className="w-6 h-6" />
+                  </div>
+                  {logoFile ? (
+                    <div className="text-xs">
+                      <span className="font-bold text-slate-900 dark:text-white">{logoFile.name}</span>
+                      <span className="text-slate-400 block text-[11px]">({(logoFile.size / 1024).toFixed(1)} KB)</span>
+                    </div>
+                  ) : (
+                    <div className="text-xs text-slate-600 dark:text-slate-400">
+                      <span className="font-bold text-[#6A00F4]">Click to choose company logo</span> or drag and drop
+                      <span className="block text-[11px] text-slate-400 mt-1">PNG, JPG, SVG or ICO (up to 5MB)</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <button
+                  type="submit"
+                  disabled={!logoFile || uploadingLogo}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6A00F4] hover:bg-[#5800CC] text-white text-xs font-bold shadow-md shadow-purple-600/20 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>{uploadingLogo ? 'Saving Logo...' : 'Set Company Logo'}</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
