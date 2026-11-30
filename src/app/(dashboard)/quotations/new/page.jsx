@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useCrm } from '@/features/crm/hooks/useCrm';
 import { useQuotations } from '@/features/quotations/hooks/useQuotations';
 import Link from 'next/link';
+import { extractCompanySlugFromPath } from '@/utils/companyHelper';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import {
   Plus,
@@ -19,6 +20,33 @@ import {
 
 export default function NewQuotationPage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const companySlug = extractCompanySlugFromPath(pathname);
+  const isCeo = pathname?.includes('/ceo');
+  const isAdmin = pathname?.includes('/admin');
+  const isFinance = pathname?.includes('/finance');
+  const isHr = pathname?.includes('/hr');
+  const isPm = pathname?.includes('/project-manager');
+  const isTeamLeader = pathname?.includes('/team-leader');
+
+  const roleBase = isCeo
+    ? 'ceo'
+    : isAdmin
+    ? 'admin'
+    : isFinance
+    ? 'finance'
+    : isHr
+    ? 'hr'
+    : isPm
+    ? 'project-manager'
+    : isTeamLeader
+    ? 'team-leader'
+    : 'ceo';
+
+  const quotationsListUrl = companySlug
+    ? `/${companySlug}/${roleBase}/quotations`
+    : `/${roleBase}/quotations`;
+
   const { clients, leads } = useCrm();
   const { createQuotation, isCreating } = useQuotations();
 
@@ -91,7 +119,7 @@ export default function NewQuotationPage() {
         notes
       });
 
-      router.push('/quotations');
+      router.push(quotationsListUrl);
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to create quotation');
     }
@@ -108,7 +136,7 @@ export default function NewQuotationPage() {
           </p>
         </div>
         <Link
-          href="/quotations"
+          href={quotationsListUrl}
           className="text-xs font-semibold text-[#64748B] hover:text-[#111827] flex items-center gap-1"
         >
           <ArrowLeft className="w-3.5 h-3.5" />

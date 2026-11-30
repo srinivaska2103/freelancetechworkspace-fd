@@ -349,19 +349,6 @@ export function RoleLoginForm({ portalRole = 'employee' }) {
                     </>
                   )}
                 </button>
-
-                {/* SaaS Signup Link: Only show on root /login or when no company is in context */}
-                {!companySlug && (
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="text-slate-500">Need to register a new company?</span>
-                    <Link
-                      href="/signup"
-                      className="font-bold text-[#6A00F4] hover:text-[#5400C7] hover:underline transition"
-                    >
-                      Register Company &rarr;
-                    </Link>
-                  </div>
-                )}
               </form>
             )}
 
@@ -526,19 +513,6 @@ export function RoleLoginForm({ portalRole = 'employee' }) {
                     </>
                   )}
                 </button>
-
-                {/* SaaS Signup Link: Only show on root /login or when no company is in context */}
-                {!companySlug && (
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="text-slate-500">Need to register a new company?</span>
-                    <Link
-                      href="/signup"
-                      className="font-bold text-[#6A00F4] hover:text-[#5400C7] hover:underline transition"
-                    >
-                      Register Company &rarr;
-                    </Link>
-                  </div>
-                )}
               </form>
             )}
 

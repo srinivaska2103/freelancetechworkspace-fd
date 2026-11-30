@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { StreakBadge } from '@/components/common/StreakBadge';
 import { LoadingSpinner, ErrorState } from '@/components/common/Feedback';
 import {
   Users,
@@ -117,6 +118,7 @@ export default function TeamLeaderDashboardPage() {
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          <StreakBadge />
           <Link
             href={`/${companySlug}/team-leader/assignments`}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"

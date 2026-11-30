@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { StreakBadge } from '@/components/common/StreakBadge';
 import { LoadingSpinner } from '@/components/common/Feedback';
 import {
   Clock,
@@ -147,7 +148,9 @@ export default function EmployeeDashboardPage() {
       <PageHeader
         title={`Welcome, ${user?.firstName || 'Employee'}!`}
         subtitle="Employee Self-Service Portal — Track attendance, manage tasks, and view project updates."
-      />
+      >
+        <StreakBadge />
+      </PageHeader>
 
       {/* Attendance Check-in Banner */}
       <div className="bg-gradient-to-r from-[#101025] to-[#21163B] text-white rounded-[16px] p-6 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">

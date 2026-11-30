@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useQuotations } from '@/features/quotations/hooks/useQuotations';
 import { useCrm } from '@/features/crm/hooks/useCrm';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { extractCompanySlugFromPath } from '@/utils/companyHelper';
 import {
   FileText,
   Plus,
@@ -28,6 +30,33 @@ import { confirmModal } from '@/components/common/ConfirmDialog';
 import { toast } from '@/components/common/Toast';
 
 export default function QuotationsListPage() {
+  const pathname = usePathname();
+  const companySlug = extractCompanySlugFromPath(pathname);
+  const isCeo = pathname?.includes('/ceo');
+  const isAdmin = pathname?.includes('/admin');
+  const isFinance = pathname?.includes('/finance');
+  const isHr = pathname?.includes('/hr');
+  const isPm = pathname?.includes('/project-manager');
+  const isTeamLeader = pathname?.includes('/team-leader');
+
+  const roleBase = isCeo
+    ? 'ceo'
+    : isAdmin
+    ? 'admin'
+    : isFinance
+    ? 'finance'
+    : isHr
+    ? 'hr'
+    : isPm
+    ? 'project-manager'
+    : isTeamLeader
+    ? 'team-leader'
+    : 'ceo';
+
+  const newQuotationUrl = companySlug
+    ? `/${companySlug}/${roleBase}/quotations/new`
+    : `/${roleBase}/quotations/new`;
+
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -164,7 +193,7 @@ export default function QuotationsListPage() {
         </div>
         <div className="flex items-center gap-2.5">
           <Link
-            href="/quotations/new"
+            href={newQuotationUrl}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-[#2563EB] hover:bg-[#5400C7] text-white text-xs font-semibold shadow-md shadow-[#6A00F4]/20 transition"
           >
             <Plus className="w-4 h-4" />

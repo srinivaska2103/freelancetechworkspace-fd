@@ -59,6 +59,14 @@ export function useCrm(options = {}) {
     }
   });
 
+  const deleteClientMutation = useMutation({
+    mutationFn: (id) => crmService.deleteClient(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['crm', 'clients'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    }
+  });
+
   const createLeadMutation = useMutation({
     mutationFn: crmService.createLead,
     onSuccess: () => {
@@ -132,6 +140,9 @@ export function useCrm(options = {}) {
 
     updateClient: updateClientMutation.mutateAsync,
     isUpdatingClient: updateClientMutation.isPending,
+
+    deleteClient: deleteClientMutation.mutateAsync,
+    isDeletingClient: deleteClientMutation.isPending,
 
     createLead: createLeadMutation.mutateAsync,
     isCreatingLead: createLeadMutation.isPending,

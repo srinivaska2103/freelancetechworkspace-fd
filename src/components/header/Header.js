@@ -8,6 +8,7 @@ import { GlobalSearchModal } from './GlobalSearchModal';
 import { NotificationDropdown } from './NotificationDropdown';
 import { UserProfileMenu } from './UserProfileMenu';
 import { AttendanceQuickWidget } from './AttendanceQuickWidget';
+import { StreakBadge } from '@/components/common/StreakBadge';
 
 export function Header() {
   const {
@@ -55,6 +56,9 @@ export function Header() {
 
         {/* Header Right Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {/* Employee Attendance Streak Indicator (Shown for Employee, HR, PM, TL; Hidden for CEO & Admin) */}
+          <StreakBadge />
+
           {/* Global Quick Attendance Suite for all employees (hidden for CEO & Admin) */}
           <AttendanceQuickWidget />
 

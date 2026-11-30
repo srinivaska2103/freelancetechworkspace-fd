@@ -22,6 +22,11 @@ export const crmService = {
     return data;
   },
 
+  deleteClient: async (id) => {
+    const { data } = await apiClient.delete(`/clients/${id}`);
+    return data;
+  },
+
   addClientContact: async (clientId, contactData) => {
     const { data } = await apiClient.post(`/clients/${clientId}/contacts`, contactData);
     return data;

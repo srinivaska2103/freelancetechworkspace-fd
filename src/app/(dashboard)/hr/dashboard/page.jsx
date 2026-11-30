@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { StreakBadge } from '@/components/common/StreakBadge';
 import { PrimaryButton } from '@/components/common/Buttons';
 import { LoadingSpinner, ErrorState } from '@/components/common/Feedback';
 import {
@@ -114,7 +115,8 @@ export default function HrDashboardPage() {
         title="Human Resources Portal"
         subtitle="Workforce administration, employee onboarding, attendance tracking, and leave management."
       >
-        <div className="flex gap-3">
+        <div className="flex items-center gap-3">
+          <StreakBadge />
           <Link href="/hr/employees/new">
             <PrimaryButton>+ Onboard Employee</PrimaryButton>
           </Link>

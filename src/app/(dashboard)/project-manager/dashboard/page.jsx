@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { StreakBadge } from '@/components/common/StreakBadge';
 import { PrimaryButton } from '@/components/common/Buttons';
 import { LoadingSpinner, ErrorState } from '@/components/common/Feedback';
 import {
@@ -80,7 +81,8 @@ export default function ProjectManagerDashboardPage() {
         title="Project Manager Workspace"
         subtitle="Manage assigned client engagements, sprint tasks, team workloads, and milestone deadlines."
       >
-        <div className="flex gap-3">
+        <div className="flex items-center gap-3">
+          <StreakBadge />
           <Link href="/projects/new">
             <PrimaryButton>+ Initialize Project</PrimaryButton>
           </Link>
