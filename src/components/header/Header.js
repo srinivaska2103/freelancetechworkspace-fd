@@ -1,7 +1,9 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { useUIStore, useAuthStore } from '@/store';
 import { usePathname } from 'next/navigation';
+import apiClient from '@/services/api';
 import { extractCompanySlugFromPath, formatCompanyName } from '@/utils/companyHelper';
 import { Menu, Bell, Search } from 'lucide-react';
 import { GlobalSearchModal } from './GlobalSearchModal';
@@ -26,6 +28,29 @@ export function Header() {
   const pathname = usePathname();
   const companySlug = extractCompanySlugFromPath(pathname);
   const companyBrand = formatCompanyName(companySlug);
+
+  const [hasUnread, setHasUnread] = useState(false);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let isMounted = true;
+    const checkUnread = async () => {
+      try {
+        const res = await apiClient.get('/notifications');
+        const list = res.data?.data?.notifications || res.data?.data || [];
+        const unread = Array.isArray(list) && list.some((n) => !n.isRead);
+        if (isMounted) setHasUnread(unread);
+      } catch {
+        // fail silently
+      }
+    };
+    checkUnread();
+    const interval = setInterval(checkUnread, 30000);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, [user?.id, notificationOpen]);
 
   return (
     <>
@@ -73,7 +98,9 @@ export function Header() {
               title="Notifications"
             >
               <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#6A00F4] shadow-xs shadow-[#6A00F4]" />
+              {hasUnread && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#6A00F4] shadow-xs shadow-[#6A00F4]" />
+              )}
             </button>
             <NotificationDropdown
               isOpen={notificationOpen}

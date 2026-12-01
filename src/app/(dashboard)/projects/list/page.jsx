@@ -18,9 +18,13 @@ import {
   Users,
   CheckCircle2,
   Clock,
-  RefreshCw
+  RefreshCw,
+  Trash2,
+  AlertTriangle
 } from 'lucide-react';
 import { Modal } from '@/components/modals/Modal';
+import axios from '@/lib/axios';
+import { toast } from '@/components/common/Toast';
 
 export default function AllProjectsListPage() {
   const pathname = usePathname();
@@ -41,6 +45,25 @@ export default function AllProjectsListPage() {
   const [status, setStatus] = useState('');
   const [type, setType] = useState('');
   const [priority, setPriority] = useState('');
+  const [projectToDelete, setProjectToDelete] = useState(null);
+  const [isDeletingProject, setIsDeletingProject] = useState(false);
+
+  const canDelete = isCeo || isAdmin || isPm;
+
+  const handleDeleteProject = async () => {
+    if (!projectToDelete) return;
+    setIsDeletingProject(true);
+    try {
+      await axios.delete(`/projects/${projectToDelete.id}`);
+      toast.success(`Project "${projectToDelete.name}" deleted successfully.`);
+      setProjectToDelete(null);
+      refetchProjects();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete project.');
+    } finally {
+      setIsDeletingProject(false);
+    }
+  };
 
   const {
     projects,
@@ -296,6 +319,15 @@ export default function AllProjectsListPage() {
                         >
                           Workspace &rarr;
                         </Link>
+                        {canDelete && (
+                          <button
+                            onClick={() => setProjectToDelete(p)}
+                            title="Delete Project"
+                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -373,6 +405,49 @@ export default function AllProjectsListPage() {
               </button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {projectToDelete && (
+        <Modal
+          title="Delete Project"
+          isOpen={Boolean(projectToDelete)}
+          onClose={() => !isDeletingProject && setProjectToDelete(null)}
+        >
+          <div className="space-y-4 text-xs">
+            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">
+              <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5 text-rose-600" />
+              <div className="space-y-1">
+                <p className="font-semibold text-rose-900">
+                  Are you sure you want to delete this project?
+                </p>
+                <p className="text-slate-600">
+                  Project <span className="font-bold text-slate-900">{projectToDelete.name}</span> ({projectToDelete.projectCode}) and all its tasks, teams, milestones, and documents will be permanently removed.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isDeletingProject}
+                onClick={() => setProjectToDelete(null)}
+                className="px-3 py-2 rounded-[10px] border border-[#E2E8F0] text-[#64748B]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingProject}
+                onClick={handleDeleteProject}
+                className="px-4 py-2 rounded-[10px] bg-rose-600 hover:bg-rose-700 text-white font-semibold disabled:opacity-50 flex items-center gap-1.5"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{isDeletingProject ? 'Deleting...' : 'Delete Project'}</span>
+              </button>
+            </div>
+          </div>
         </Modal>
       )}
     </div>

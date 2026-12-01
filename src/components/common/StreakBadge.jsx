@@ -47,25 +47,19 @@ export function StreakBadge({ className = '', showDetails = true }) {
 
   return (
     <div
-      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all select-none bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400 shadow-xs shadow-rose-500/10 ${className}`}
+      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all select-none bg-slate-100/80 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-xs ${className}`}
       title={`Current Attendance Streak: ${streak} day(s). Longest: ${streakData.longestStreak || 0} day(s).`}
     >
       <div className="relative flex items-center justify-center">
         <Flame className="w-4 h-4 text-amber-400 fill-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.6)] animate-pulse" />
       </div>
 
-      <div className="flex items-center gap-1.5 font-bold text-xs tracking-tight text-rose-600 dark:text-rose-400">
+      <div className="flex items-center gap-1.5 font-bold text-xs tracking-tight text-slate-700 dark:text-slate-200">
         <span className="font-extrabold">{streak}</span>
         <span className="text-[11px] font-semibold opacity-95">
           {streak === 1 ? 'Day Streak' : 'Days Streak'}
         </span>
       </div>
-
-      {showDetails && streakData.badge && (
-        <span className="hidden sm:inline-block text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md bg-rose-100/80 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800 ml-0.5">
-          {streakData.badge}
-        </span>
-      )}
     </div>
   );
 }

@@ -15,10 +15,38 @@ import {
   ArrowRight
 } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { extractCompanySlugFromPath } from '@/utils/companyHelper';
 import axios from '@/lib/axios';
 import { formatCurrency } from '@/utils';
 
 export default function FinanceDashboardPage() {
+  const pathname = usePathname();
+  const companySlug = extractCompanySlugFromPath(pathname);
+  const isCeo = pathname?.includes('/ceo');
+  const isAdmin = pathname?.includes('/admin');
+  const isFinance = pathname?.includes('/finance');
+  const isHr = pathname?.includes('/hr');
+  const isPm = pathname?.includes('/project-manager');
+  const isTeamLeader = pathname?.includes('/team-leader');
+
+  const roleBase = isCeo
+    ? 'ceo'
+    : isAdmin
+    ? 'admin'
+    : isFinance
+    ? 'finance'
+    : isHr
+    ? 'hr'
+    : isPm
+    ? 'project-manager'
+    : isTeamLeader
+    ? 'team-leader'
+    : 'finance';
+
+  const paymentsUrl = companySlug ? `/${companySlug}/${roleBase}/payments` : `/${roleBase}/payments`;
+  const refundsUrl = companySlug ? `/${companySlug}/${roleBase}/refunds` : `/${roleBase}/refunds`;
+
   const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -92,7 +120,7 @@ export default function FinanceDashboardPage() {
         subtitle="Revenue ledger, client collections, refund approvals, and operational expense tracking."
       >
         <div className="flex gap-3">
-          <Link href="/payments">
+          <Link href={paymentsUrl}>
             <PrimaryButton>Record Payment</PrimaryButton>
           </Link>
         </div>
@@ -159,7 +187,7 @@ export default function FinanceDashboardPage() {
         <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-6 shadow-xs">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-base text-[#17172B]">Recent Payments Inflow</h3>
-            <Link href="/payments" className="text-xs text-[#6A00F4] hover:underline flex items-center gap-1 font-semibold">
+            <Link href={paymentsUrl} className="text-xs text-[#6A00F4] hover:underline flex items-center gap-1 font-semibold">
               View All <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -195,7 +223,7 @@ export default function FinanceDashboardPage() {
         <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-6 shadow-xs">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-base text-[#17172B]">Refund Audit Trail</h3>
-            <Link href="/refunds" className="text-xs text-[#6A00F4] hover:underline flex items-center gap-1 font-semibold">
+            <Link href={refundsUrl} className="text-xs text-[#6A00F4] hover:underline flex items-center gap-1 font-semibold">
               View All <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
