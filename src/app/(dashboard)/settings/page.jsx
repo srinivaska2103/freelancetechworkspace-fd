@@ -5,15 +5,47 @@ import { useAuthStore } from '@/store/authStore';
 import { useCompanyStore } from '@/store/companyStore';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ChangePasswordForm } from '@/features/auth/components/ChangePasswordForm';
-import { User, Lock, Shield, Mail, Phone, Building2, BadgeCheck, Upload, Image as ImageIcon, CheckCircle2, Sparkles } from 'lucide-react';
+import { User, Lock, Shield, Mail, Phone, Building2, BadgeCheck, Upload, Image as ImageIcon, CheckCircle2, Sparkles, Pencil, Check, X } from 'lucide-react';
 import { StatusBadge } from '@/components/common/DisplayElements';
+import { toast } from '@/components/common/Toast';
 import api from '@/services/api';
 
 export default function SettingsPage() {
-  const { user } = useAuthStore();
+  const { user, initializeAuth } = useAuthStore();
   const { company, fetchCompany, setCompany } = useCompanyStore();
   const [activeTab, setActiveTab] = useState('profile');
   const isCeoOrAdmin = ['CEO', 'ADMIN'].includes((user?.role || '').toUpperCase());
+
+  // Edit Name State
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [firstName, setFirstName] = useState(user?.firstName || '');
+  const [lastName, setLastName] = useState(user?.lastName || '');
+  const [savingName, setSavingName] = useState(false);
+
+  const handleStartEditName = () => {
+    setFirstName(user?.firstName || '');
+    setLastName(user?.lastName || '');
+    setIsEditingName(true);
+  };
+
+  const handleSaveName = async (e) => {
+    e.preventDefault();
+    if (!firstName.trim()) {
+      toast.error('First name is required.');
+      return;
+    }
+    setSavingName(true);
+    try {
+      await api.patch('/auth/profile', { firstName: firstName.trim(), lastName: lastName.trim() });
+      await initializeAuth();
+      toast.success('Name updated successfully.');
+      setIsEditingName(false);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update name.');
+    } finally {
+      setSavingName(false);
+    }
+  };
 
   // Company Logo Upload State
   const [logoFile, setLogoFile] = useState(null);
@@ -123,9 +155,60 @@ export default function SettingsPage() {
             <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white text-2xl font-black flex items-center justify-center shadow-lg shadow-[#6A00F4]/20 mb-4">
               {user?.firstName?.[0] || 'V'}
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {user?.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Vexa Administrator'}
-            </h3>
+            {isEditingName ? (
+              <form onSubmit={handleSaveName} className="w-full space-y-2 mb-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="First Name"
+                    required
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-[#6A00F4]"
+                  />
+                  <input
+                    type="text"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Last Name"
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-[#6A00F4]"
+                  />
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <button
+                    type="submit"
+                    disabled={savingName}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#6A00F4] hover:bg-[#5400C7] text-white text-xs font-semibold disabled:opacity-50"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>{savingName ? 'Saving...' : 'Save'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingName}
+                    onClick={() => setIsEditingName(false)}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Cancel</span>
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex items-center justify-center gap-1.5">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  {user?.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Vexa Administrator'}
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleStartEditName}
+                  title="Edit Name"
+                  className="p-1 text-slate-400 hover:text-[#6A00F4] hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-lg transition"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
             <p className="text-xs text-slate-500 font-mono mt-0.5">{user?.email}</p>
             <div className="mt-3">
               <StatusBadge status={user?.status || 'ACTIVE'} />
