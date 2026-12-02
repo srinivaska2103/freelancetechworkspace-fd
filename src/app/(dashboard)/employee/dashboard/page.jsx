@@ -16,12 +16,16 @@ import {
   AlertCircle
 } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { extractCompanySlugFromPath } from '@/utils/companyHelper';
 import { useAuthStore } from '@/store';
 import axios from '@/lib/axios';
 import { tabSync, SYNC_EVENTS } from '@/utils/crossTabSync';
 import { toast } from '@/components/common/Toast';
 
 export default function EmployeeDashboardPage() {
+  const pathname = usePathname();
+  const companySlug = extractCompanySlugFromPath(pathname) || 'freelance-tech';
   const { user } = useAuthStore();
   const [isCheckedIn, setIsCheckedIn] = useState(false);
   const [checkInTime, setCheckInTime] = useState(null);
@@ -244,7 +248,7 @@ export default function EmployeeDashboardPage() {
               <FolderKanban className="w-4 h-4 text-[#6A00F4]" />
               <h3 className="font-bold text-base text-[#17172B]">My Assigned Projects</h3>
             </div>
-            <Link href="/employee/projects" className="text-xs text-[#6A00F4] hover:underline flex items-center gap-1 font-semibold">
+            <Link href={`/${companySlug}/employee/projects`} className="text-xs text-[#6A00F4] hover:underline flex items-center gap-1 font-semibold">
               View All <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

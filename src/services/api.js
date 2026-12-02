@@ -17,6 +17,54 @@ export const apiClient = axios.create({
   }
 });
 
+// Proactive silent token refresh timer (per-tab)
+let proactiveRefreshTimer = null;
+
+const decodeJwtExpMs = (token) => {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload?.exp ? payload.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+};
+
+export const scheduleProactiveRefresh = (accessToken) => {
+  if (typeof window === 'undefined' || !accessToken) return;
+  if (proactiveRefreshTimer) {
+    clearTimeout(proactiveRefreshTimer);
+    proactiveRefreshTimer = null;
+  }
+  const expMs = decodeJwtExpMs(accessToken);
+  if (!expMs) return;
+  // Refresh 60 seconds before expiry (minimum 5s delay)
+  const delayMs = Math.max(expMs - Date.now() - 60000, 5000);
+  proactiveRefreshTimer = setTimeout(async () => {
+    const currentRefreshToken = getActiveRefreshToken();
+    if (!currentRefreshToken || isRefreshing) return;
+    isRefreshing = true;
+    try {
+      const { data } = await axios.post(`${BASE_URL}/auth/refresh-token`, {
+        refreshToken: currentRefreshToken
+      });
+      const newAccessToken = data?.data?.accessToken;
+      const newRefreshToken = data?.data?.refreshToken;
+      if (newAccessToken) {
+        const user = getActiveUserData();
+        setActiveSession(user, newAccessToken, newRefreshToken || currentRefreshToken);
+        apiClient.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
+        scheduleProactiveRefresh(newAccessToken);
+      }
+    } catch {
+      // Silent failure: 401 interceptor will handle genuine expiration on next request
+    } finally {
+      isRefreshing = false;
+    }
+  }, delayMs);
+};
+
 // Request Interceptor: Attach Bearer JWT token from tab-isolated session
 apiClient.interceptors.request.use(
   (config) => {
@@ -24,6 +72,9 @@ apiClient.interceptors.request.use(
       const token = getActiveAccessToken();
       if (token && !config.headers.Authorization) {
         config.headers.Authorization = `Bearer ${token}`;
+        if (!proactiveRefreshTimer) {
+          scheduleProactiveRefresh(token);
+        }
       }
     }
     return config;
@@ -97,6 +148,7 @@ apiClient.interceptors.response.use(
           setActiveSession(user, newAccessToken, newRefreshToken || currentRefreshToken);
 
           apiClient.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
+          scheduleProactiveRefresh(newAccessToken);
           processQueue(null, newAccessToken);
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
           return apiClient(originalRequest);
@@ -105,7 +157,9 @@ apiClient.interceptors.response.use(
         }
       } catch (refreshError) {
         processQueue(refreshError, null);
-        if (typeof window !== 'undefined') {
+        const status = refreshError?.response?.status;
+        const isInvalidSession = status === 401 || status === 403;
+        if (typeof window !== 'undefined' && isInvalidSession) {
           clearActiveSession();
           if (!window.location.pathname.startsWith('/login') && !window.location.pathname.startsWith('/signup')) {
             window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;

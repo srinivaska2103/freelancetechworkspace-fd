@@ -21,6 +21,8 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { Modal } from '@/components/modals/Modal';
+import axios from '@/lib/axios';
+import { toast } from '@/components/common/Toast';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { usePathname } from 'next/navigation';
@@ -95,6 +97,7 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
   const [mAmount, setMAmount] = useState('');
 
   const [isTaskModal, setIsTaskModal] = useState(false);
+  const [updatingProjStatus, setUpdatingProjStatus] = useState(false);
   const [isAssigneePickerOpen, setIsAssigneePickerOpen] = useState(false);
   const [assigneeSearch, setAssigneeSearch] = useState('');
   const [taskTitle, setTaskTitle] = useState('');
@@ -112,7 +115,22 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
   }
 
   if (!project) {
-    return (
+    const canManageProjectStatus = isCeo || isAdmin || isPm || isTl;
+
+  const handleProjectStatusChange = async (action, comment = '') => {
+    setUpdatingProjStatus(true);
+    try {
+      await axios.post(`/projects/${project.id}/lifecycle`, { action, comment });
+      toast.success(`Project ${action.toLowerCase().replace('_', ' ')} succeeded!`);
+      window.location.reload();
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to update project lifecycle.');
+    } finally {
+      setUpdatingProjStatus(false);
+    }
+  };
+
+  return (
       <div className="p-8 text-center bg-white border border-[#E2E8F0] rounded-[16px]">
         <h2 className="text-base font-bold text-[#111827]">Project Not Found</h2>
         <p className="text-xs text-[#64748B] mt-1">The requested project does not exist or has been removed.</p>
@@ -203,6 +221,21 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
 
   const allDocuments = documents && documents.length > 0 ? documents : (project.documents || []);
 
+  const canManageProjectStatus = isCeo || isAdmin || isPm || isTl;
+
+  const handleProjectStatusChange = async (action, comment = '') => {
+    setUpdatingProjStatus(true);
+    try {
+      await axios.post(`/projects/${project.id}/lifecycle`, { action, comment });
+      toast.success(`Project ${action.toLowerCase().replace('_', ' ')} succeeded!`);
+      window.location.reload();
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to update project lifecycle.');
+    } finally {
+      setUpdatingProjStatus(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -251,6 +284,105 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
                 <span>Add Milestone</span>
               </button>
             </>
+          )}
+          {(isCeo || isAdmin || isTl) && project.status === 'NEW' && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('ACCEPT')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Accept Project</span>
+            </button>
+          )}
+          {(isCeo || isAdmin || isTl) && (project.status === 'NEW' || project.status === 'PLANNING') && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('START')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Start Project</span>
+            </button>
+          )}
+          {canManageProjectStatus && project.status === 'IN_PROGRESS' && (
+            <>
+              <button
+                type="button"
+                disabled={updatingProjStatus}
+                onClick={() => handleProjectStatusChange('PAUSE')}
+                className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-amber-500 hover:bg-amber-600 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Clock className="w-3.5 h-3.5" />
+                <span>Pause Project</span>
+              </button>
+              <button
+                type="button"
+                disabled={updatingProjStatus}
+                onClick={() => handleProjectStatusChange('SUBMIT')}
+                className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-purple-600 hover:bg-purple-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Submit for Review</span>
+              </button>
+            </>
+          )}
+          {canManageProjectStatus && project.status === 'ON_HOLD' && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('RESUME')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Resume Project</span>
+            </button>
+          )}
+          {(isCeo || isAdmin || isPm) && project.status !== 'COMPLETED' && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('APPROVE')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Approve Project</span>
+            </button>
+          )}
+          {(isCeo || isAdmin || isPm) && project.status === 'REVIEW' && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('REQUEST_REVISION')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-rose-600 hover:bg-rose-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Request Revision</span>
+            </button>
+          )}
+          {!canManageProjectStatus && !project.projectManagerId && (project.status === 'NEW' || project.status === 'PLANNING') && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('START')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Start Project</span>
+            </button>
+          )}
+          {!canManageProjectStatus && !project.projectManagerId && project.status !== 'COMPLETED' && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('APPROVE')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Complete Project</span>
+            </button>
           )}
           {canUploadDocument && (
             <button
@@ -536,7 +668,106 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
               <h3 className="text-sm font-bold text-[#111827]">Project Files &amp; Vault</h3>
               <p className="text-[11px] text-[#64748B]">Shared specifications, architecture diagrams, and sprint assets.</p>
             </div>
-            {canUploadDocument && (
+            {(isCeo || isAdmin || isTl) && project.status === 'NEW' && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('ACCEPT')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Accept Project</span>
+            </button>
+          )}
+          {(isCeo || isAdmin || isTl) && (project.status === 'NEW' || project.status === 'PLANNING') && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('START')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Start Project</span>
+            </button>
+          )}
+          {canManageProjectStatus && project.status === 'IN_PROGRESS' && (
+            <>
+              <button
+                type="button"
+                disabled={updatingProjStatus}
+                onClick={() => handleProjectStatusChange('PAUSE')}
+                className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-amber-500 hover:bg-amber-600 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Clock className="w-3.5 h-3.5" />
+                <span>Pause Project</span>
+              </button>
+              <button
+                type="button"
+                disabled={updatingProjStatus}
+                onClick={() => handleProjectStatusChange('SUBMIT')}
+                className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-purple-600 hover:bg-purple-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Submit for Review</span>
+              </button>
+            </>
+          )}
+          {canManageProjectStatus && project.status === 'ON_HOLD' && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('RESUME')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Resume Project</span>
+            </button>
+          )}
+          {(isCeo || isAdmin || isPm) && project.status !== 'COMPLETED' && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('APPROVE')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Approve Project</span>
+            </button>
+          )}
+          {(isCeo || isAdmin || isPm) && project.status === 'REVIEW' && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('REQUEST_REVISION')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-rose-600 hover:bg-rose-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Request Revision</span>
+            </button>
+          )}
+          {!canManageProjectStatus && !project.projectManagerId && (project.status === 'NEW' || project.status === 'PLANNING') && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('START')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Start Project</span>
+            </button>
+          )}
+          {!canManageProjectStatus && !project.projectManagerId && project.status !== 'COMPLETED' && (
+            <button
+              type="button"
+              disabled={updatingProjStatus}
+              onClick={() => handleProjectStatusChange('APPROVE')}
+              className="px-3 py-2 text-xs font-semibold rounded-[10px] bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Complete Project</span>
+            </button>
+          )}
+          {canUploadDocument && (
               <button
                 onClick={() => setIsDocModal(true)}
                 className="px-3 py-1.5 rounded-[10px] bg-[#6A00F4] hover:bg-[#5400C7] text-white text-xs font-semibold flex items-center gap-1 transition"
@@ -660,7 +891,22 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
                 .map((emp) => {
                   const uid = emp.user?.id;
                   const isSelected = taskAssignee === uid;
-                  return (
+                  const canManageProjectStatus = isCeo || isAdmin || isPm || isTl;
+
+  const handleProjectStatusChange = async (action, comment = '') => {
+    setUpdatingProjStatus(true);
+    try {
+      await axios.post(`/projects/${project.id}/lifecycle`, { action, comment });
+      toast.success(`Project ${action.toLowerCase().replace('_', ' ')} succeeded!`);
+      window.location.reload();
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to update project lifecycle.');
+    } finally {
+      setUpdatingProjStatus(false);
+    }
+  };
+
+  return (
                     <button
                       key={emp.id}
                       type="button"
@@ -784,7 +1030,22 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
                 .map((emp) => {
                   const uid = emp.user?.id;
                   const isSelected = taskAssignee === uid;
-                  return (
+                  const canManageProjectStatus = isCeo || isAdmin || isPm || isTl;
+
+  const handleProjectStatusChange = async (action, comment = '') => {
+    setUpdatingProjStatus(true);
+    try {
+      await axios.post(`/projects/${project.id}/lifecycle`, { action, comment });
+      toast.success(`Project ${action.toLowerCase().replace('_', ' ')} succeeded!`);
+      window.location.reload();
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to update project lifecycle.');
+    } finally {
+      setUpdatingProjStatus(false);
+    }
+  };
+
+  return (
                     <button
                       key={emp.id}
                       type="button"
@@ -918,7 +1179,22 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
                 .map((emp) => {
                   const uid = emp.user?.id;
                   const isSelected = taskAssignee === uid;
-                  return (
+                  const canManageProjectStatus = isCeo || isAdmin || isPm || isTl;
+
+  const handleProjectStatusChange = async (action, comment = '') => {
+    setUpdatingProjStatus(true);
+    try {
+      await axios.post(`/projects/${project.id}/lifecycle`, { action, comment });
+      toast.success(`Project ${action.toLowerCase().replace('_', ' ')} succeeded!`);
+      window.location.reload();
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to update project lifecycle.');
+    } finally {
+      setUpdatingProjStatus(false);
+    }
+  };
+
+  return (
                     <button
                       key={emp.id}
                       type="button"
@@ -1041,7 +1317,22 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
                 .map((emp) => {
                   const uid = emp.user?.id;
                   const isSelected = taskAssignee === uid;
-                  return (
+                  const canManageProjectStatus = isCeo || isAdmin || isPm || isTl;
+
+  const handleProjectStatusChange = async (action, comment = '') => {
+    setUpdatingProjStatus(true);
+    try {
+      await axios.post(`/projects/${project.id}/lifecycle`, { action, comment });
+      toast.success(`Project ${action.toLowerCase().replace('_', ' ')} succeeded!`);
+      window.location.reload();
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to update project lifecycle.');
+    } finally {
+      setUpdatingProjStatus(false);
+    }
+  };
+
+  return (
                     <button
                       key={emp.id}
                       type="button"

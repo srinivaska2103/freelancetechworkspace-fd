@@ -11,10 +11,10 @@ export function useCeoDashboard() {
 
   // Fetch CEO stats
   const statsQuery = useQuery({
-    queryKey: ['ceo-stats'],
+    queryKey: ['ceo-stats', dateFilter],
     queryFn: async () => {
-      const res = await dashboardService.getStats();
-      return res?.data;
+      const res = await dashboardService.getStats(dateFilter);
+      return res?.data || res;
     },
     staleTime: 30 * 1000
   });

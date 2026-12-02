@@ -28,7 +28,21 @@ export default function ProjectCalendarPage() {
   const [filterType, setFilterType] = useState('ALL'); // 'ALL' | 'PROJECTS' | 'MILESTONES' | 'TASKS'
   const { calendarEvents, isCalendarLoading, refetchCalendar } = useProjects();
 
-  const { projects = [], milestones = [], tasks = [] } = calendarEvents;
+  const { projects: rawProjects = [], milestones: rawMilestones = [], tasks: rawTasks = [] } = calendarEvents;
+
+  const isEmployeeView = currentRole === 'employee' || user?.role === 'EMPLOYEE';
+  const tasks = isEmployeeView && user?.id
+    ? rawTasks.filter((t) => t.assignedToId === user.id || t.assignedTo?.id === user.id || (user.employeeId && t.assigneeId === user.employeeId))
+    : rawTasks;
+  const projects = isEmployeeView && user?.id
+    ? rawProjects.filter((p) =>
+        p.members?.some((m) => m.employeeId === user.employeeId || m.employee?.userId === user.id) ||
+        tasks.some((t) => t.projectId === p.id || t.project?.id === p.id)
+      )
+    : rawProjects;
+  const milestones = isEmployeeView && user?.id
+    ? rawMilestones.filter((m) => projects.some((p) => p.id === m.projectId || p.id === m.project?.id))
+    : rawMilestones;
 
   // Resolve role-scoped project detail link
   const getProjectLink = (projectId) => {

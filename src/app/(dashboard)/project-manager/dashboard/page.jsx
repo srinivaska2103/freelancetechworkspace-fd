@@ -149,7 +149,7 @@ export default function ProjectManagerDashboardPage() {
         <div className="lg:col-span-2 bg-white border border-[#E8E6F0] rounded-[16px] p-6 shadow-xs">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-base text-[#17172B]">Assigned Deliverables</h3>
-            <Link href="/projects/list" className="text-xs text-[#6A00F4] hover:underline flex items-center gap-1 font-semibold">
+            <Link href={`/${companySlug}/project-manager/projects`} className="text-xs text-[#6A00F4] hover:underline flex items-center gap-1 font-semibold">
               View All <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

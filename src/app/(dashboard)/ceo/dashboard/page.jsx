@@ -56,9 +56,9 @@ export default function CeoDashboardPage() {
         lastUpdated={lastUpdated}
       />
 
-      <BusinessOverview stats={stats?.business} />
+      <BusinessOverview stats={stats} />
 
-      <FinancialOverview stats={stats?.finance} />
+      <FinancialOverview stats={stats} />
 
       <FinancialCharts
         revenueData={revenueData}

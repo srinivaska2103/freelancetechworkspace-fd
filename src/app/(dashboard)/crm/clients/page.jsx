@@ -18,7 +18,8 @@ import {
   ShieldCheck,
   FileText,
   Trash2,
-  AlertTriangle
+  AlertTriangle,
+  Pencil
 } from 'lucide-react';
 import { formatCurrency, formatDate } from '@/utils';
 import { Modal } from '@/components/modals/Modal';
@@ -62,6 +63,18 @@ export default function AllClientsPage() {
   const [clientToDelete, setClientToDelete] = useState(null);
   const [deleteError, setDeleteError] = useState('');
   const [deleteSuccess, setDeleteSuccess] = useState('');
+  const [clientToEdit, setClientToEdit] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    companyName: '',
+    email: '',
+    phone: '',
+    website: '',
+    taxNumber: '',
+    city: '',
+    address: '',
+    status: 'ACTIVE'
+  });
+  const [editError, setEditError] = useState('');
   const [formData, setFormData] = useState({
     companyName: '',
     email: '',
@@ -94,6 +107,8 @@ export default function AllClientsPage() {
     refetchClients,
     createClient,
     isCreatingClient,
+    updateClient,
+    isUpdatingClient,
     deleteClient,
     isDeletingClient
   } = useCrm({
@@ -168,6 +183,46 @@ export default function AllClientsPage() {
   };
 
   const canDelete = isCeo || isAdmin || isPm || isHr;
+  const canEdit = isCeo || isAdmin || isPm || isHr;
+
+  const handleOpenEditClient = (client) => {
+    setClientToEdit(client);
+    setEditError('');
+    setEditFormData({
+      companyName: client.companyName || '',
+      email: client.email || '',
+      phone: client.phone || '',
+      website: client.website || '',
+      taxNumber: client.taxNumber || '',
+      city: client.city || '',
+      address: client.address || '',
+      status: client.status || 'ACTIVE'
+    });
+  };
+
+  const handleUpdateClient = async (e) => {
+    e.preventDefault();
+    if (!clientToEdit) return;
+    if (!editFormData.companyName.trim()) {
+      setEditError('Company name is required.');
+      return;
+    }
+    setEditError('');
+    try {
+      await updateClient({
+        id: clientToEdit.id,
+        data: {
+          ...editFormData,
+          companyName: editFormData.companyName.trim(),
+          email: editFormData.email?.trim() || null
+        }
+      });
+      setClientToEdit(null);
+      refetchClients();
+    } catch (err) {
+      setEditError(err.response?.data?.message || err.message || 'Failed to update client.');
+    }
+  };
 
   const handleDeleteClient = async () => {
     if (!clientToDelete) return;
@@ -363,6 +418,15 @@ export default function AllClientsPage() {
                             <span>Profile</span>
                             <ArrowRight className="w-3.5 h-3.5" />
                           </Link>
+                          {canEdit && (
+                            <button
+                              onClick={() => handleOpenEditClient(client)}
+                              title="Edit Client"
+                              className="p-1.5 text-slate-400 hover:text-[#6A00F4] hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-xl transition"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                          )}
                           {canDelete && (
                             <button
                               onClick={() => {
@@ -560,6 +624,112 @@ export default function AllClientsPage() {
               className="px-5 py-2 rounded-xl bg-[#6A00F4] text-white font-semibold hover:bg-[#5400C7] shadow-sm disabled:opacity-50"
             >
               {isCreatingClient ? 'Registering...' : 'Register Client'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Edit Client Modal */}
+      <Modal
+        isOpen={!!clientToEdit}
+        onClose={() => !isUpdatingClient && setClientToEdit(null)}
+        title={`Edit Client – ${clientToEdit?.clientCode || ''}`}
+        maxWidth="max-w-xl"
+      >
+        <form onSubmit={handleUpdateClient} className="space-y-4 text-xs">
+          {editError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+              {editError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Company Name *</label>
+              <input
+                type="text"
+                required
+                value={editFormData.companyName}
+                onChange={(e) => setEditFormData({ ...editFormData, companyName: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Official Email</label>
+              <input
+                type="email"
+                value={editFormData.email}
+                onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Phone Number</label>
+              <input
+                type="text"
+                value={editFormData.phone}
+                onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Status</label>
+              <CustomSelect
+                value={editFormData.status}
+                onChange={(val) => setEditFormData({ ...editFormData, status: val })}
+                options={CLIENT_STATUSES.map((st) => ({ value: st, label: st }))}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Website</label>
+              <input
+                type="text"
+                value={editFormData.website}
+                onChange={(e) => setEditFormData({ ...editFormData, website: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">City</label>
+              <input
+                type="text"
+                value={editFormData.city}
+                onChange={(e) => setEditFormData({ ...editFormData, city: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+
+            <div className="sm:col-span-2 space-y-1">
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Billing Street Address</label>
+              <input
+                type="text"
+                value={editFormData.address}
+                onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              disabled={isUpdatingClient}
+              onClick={() => setClientToEdit(null)}
+              className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isUpdatingClient}
+              className="px-5 py-2 rounded-xl bg-[#6A00F4] text-white font-semibold hover:bg-[#5400C7] shadow-sm disabled:opacity-50"
+            >
+              {isUpdatingClient ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </form>

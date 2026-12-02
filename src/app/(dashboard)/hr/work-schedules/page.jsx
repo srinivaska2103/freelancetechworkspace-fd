@@ -34,9 +34,9 @@ export default function WorkSchedulesPage() {
   const [editingSchedule, setEditingSchedule] = useState(null);
   const [formData, setFormData] = useState({
     name: 'General Day Shift',
-    startTime: '09:00',
-    endTime: '18:00',
-    gracePeriod: 15,
+    startTime: '10:00',
+    endTime: '17:00',
+    gracePeriod: 30,
     breakMinutes: 60,
     workingDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
   });

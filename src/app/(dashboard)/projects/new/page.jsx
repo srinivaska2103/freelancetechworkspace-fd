@@ -110,7 +110,7 @@ export default function CreateNewProjectPage() {
           // If in PM or TL portal, show team leaders and relevant employees
           const role = emp.user?.role;
           const desig = (emp.designation?.title || '').toLowerCase();
-          return role === 'TEAM_LEADER' || desig.includes('lead') || desig.includes('team') || true;
+          return role === 'TEAM_LEADER' || desig.includes('lead');
         }
         return true;
       })

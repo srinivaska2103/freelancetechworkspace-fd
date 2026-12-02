@@ -182,9 +182,17 @@ export default function ChatView() {
   useEffect(() => {
     const socket = getSocket();
 
-    if (activeConvId) {
+    const handleConnect = () => {
+      if (activeConvId) {
+        socket.emit('conversation:join', activeConvId);
+      }
+    };
+
+    if (activeConvId && socket.connected) {
       socket.emit('conversation:join', activeConvId);
     }
+
+    socket.on('connect', handleConnect);
 
     const handleNewMessage = (newMsg) => {
       if (newMsg.conversationId === activeConvId) {
@@ -302,6 +310,7 @@ export default function ChatView() {
       if (activeConvId) {
         socket.emit('conversation:leave', activeConvId);
       }
+      socket.off('connect', handleConnect);
       socket.off('users:online', handleUsersOnline);
       socket.off('user:status', handleUserStatus);
       socket.off('message:new', handleNewMessage);

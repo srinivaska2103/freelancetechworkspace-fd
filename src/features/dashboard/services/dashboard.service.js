@@ -2,8 +2,10 @@ import apiClient from '@/services/api';
 
 export const dashboardService = {
   // Comprehensive CEO Dashboard Stats
-  getStats: async () => {
-    const { data } = await apiClient.get('/dashboard/stats');
+  getStats: async (period) => {
+    const { data } = await apiClient.get('/dashboard/stats', {
+      params: period ? { period } : {}
+    });
     return data;
   },
 

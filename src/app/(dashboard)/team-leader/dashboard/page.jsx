@@ -257,7 +257,9 @@ export default function TeamLeaderDashboardPage() {
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="text-slate-500 font-semibold">{t.members?.length || 0} Members</span>
+                    <span className="text-slate-500 font-semibold">
+                      {(t.members?.length > 0 ? t.members.length : t.project?.members?.length) || 0} Members
+                    </span>
                     <Link
                       href={`/${companySlug}/team-leader/project-teams/${t.id}`}
                       className="text-xs font-bold text-[#6A00F4] hover:underline flex items-center gap-1"
@@ -345,10 +347,12 @@ export default function TeamLeaderDashboardPage() {
           </div>
 
           <div className="divide-y divide-slate-100">
-            {squadMembers.length === 0 ? (
+            {squadMembers.filter((m) => m.role !== 'CEO' && !m.employeeCode?.startsWith('CEO')).length === 0 ? (
               <p className="py-6 text-center text-xs text-slate-400">No members currently in your squad.</p>
             ) : (
-              squadMembers.map((m) => (
+              squadMembers
+                .filter((m) => m.role !== 'CEO' && !m.employeeCode?.startsWith('CEO'))
+                .map((m) => (
                 <div key={m.id} className="py-3 flex items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-purple-100 text-[#6A00F4] flex items-center justify-center font-bold text-xs shrink-0">

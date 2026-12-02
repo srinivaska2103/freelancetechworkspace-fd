@@ -441,20 +441,21 @@ export default function AllProjectsListPage() {
           <form onSubmit={handleStatusSubmit} className="space-y-4 text-xs">
             <div>
               <label className="block font-semibold text-[#111827] mb-1">Project Status</label>
-              <select
+              <CustomSelect
                 value={newStatus}
-                onChange={(e) => setNewStatus(e.target.value)}
-                className="w-full py-2 px-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#111827]"
-              >
-                <option value="NEW">New</option>
-                <option value="PLANNING">Planning</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="REVIEW">Review</option>
-                <option value="CLIENT_APPROVAL">Client Approval</option>
-                <option value="ON_HOLD">On Hold</option>
-                <option value="COMPLETED">Completed</option>
-                <option value="CANCELLED">Cancelled</option>
-              </select>
+                onChange={(val) => setNewStatus(val)}
+                options={[
+                  { value: 'NEW', label: 'New' },
+                  { value: 'PLANNING', label: 'Planning' },
+                  { value: 'IN_PROGRESS', label: 'In Progress' },
+                  { value: 'REVIEW', label: 'Review' },
+                  { value: 'CLIENT_APPROVAL', label: 'Client Approval' },
+                  { value: 'ON_HOLD', label: 'On Hold' },
+                  { value: 'COMPLETED', label: 'Completed' },
+                  { value: 'CANCELLED', label: 'Cancelled' }
+                ]}
+                placeholder="Select status..."
+              />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button

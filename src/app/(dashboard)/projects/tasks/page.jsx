@@ -6,6 +6,8 @@ import { useCrm } from '@/features/crm/hooks/useCrm';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import axios from '@/lib/axios';
+import { toast } from '@/components/common/Toast';
 import {
   FolderKanban,
   CheckCircle2,
@@ -347,6 +349,46 @@ export default function ProjectTasksPage() {
                               <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 truncate max-w-[110px]" title={task.project.name}>
                                 {task.project.projectCode || task.project.name}
                               </span>
+                            )}
+                            {canCreateTask && (
+                              <div className="flex items-center gap-1 ml-auto">
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    const newTitle = window.prompt('Edit task title:', task.title);
+                                    if (newTitle && newTitle.trim() && newTitle.trim() !== task.title) {
+                                      try {
+                                        await updateTask({ id: task.id, data: { title: newTitle.trim() } });
+                                        toast.success('Task updated');
+                                        refetchTasks();
+                                      } catch (err) {
+                                        toast.error(err?.response?.data?.message || 'Failed to update task');
+                                      }
+                                    }
+                                  }}
+                                  className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer"
+                                  title="Edit Task"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    if (!window.confirm(`Delete task "${task.title}"?`)) return;
+                                    try {
+                                      await axios.delete(`/tasks/${task.id}`);
+                                      toast.success('Task deleted');
+                                      refetchTasks();
+                                    } catch (err) {
+                                      toast.error(err?.response?.data?.message || 'Failed to delete task');
+                                    }
+                                  }}
+                                  className="text-[10px] px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium cursor-pointer"
+                                  title="Delete Task"
+                                >
+                                  Del
+                                </button>
+                              </div>
                             )}
                           </div>
 
