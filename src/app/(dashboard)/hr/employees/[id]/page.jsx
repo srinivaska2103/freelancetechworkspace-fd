@@ -1,5 +1,7 @@
 'use client';
 
+import { ModernDatePicker } from '@/components/forms/ModernDatePicker';
+
 import { useState, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useEmployeeFullProfile, useHrMutations, useDepartments, useDesignations, useEmployees } from '@/features/hr/hooks/useHr';
@@ -58,6 +60,8 @@ export default function EmployeeProfilePage() {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editFirstName, setEditFirstName] = useState('');
   const [editLastName, setEditLastName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editDateOfJoining, setEditDateOfJoining] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editAddress, setEditAddress] = useState('');
   const [editEmergencyContact, setEditEmergencyContact] = useState('');
@@ -171,6 +175,8 @@ export default function EmployeeProfilePage() {
         data: {
           firstName: editFirstName.trim(),
           lastName: editLastName.trim(),
+          email: editEmail.trim(),
+          dateOfJoining: editDateOfJoining || undefined,
           phone: editPhone.trim() || undefined,
           address: editAddress.trim() || undefined,
           emergencyContact: editEmergencyContact.trim() || undefined,
@@ -666,6 +672,29 @@ export default function EmployeeProfilePage() {
                     value={editLastName}
                     onChange={(e) => setEditLastName(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]/15 focus:border-[#6A00F4] transition"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Official Email <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]/15 focus:border-[#6A00F4] transition"
+                  />
+                </div>
+
+                <div>
+                  <ModernDatePicker
+                    label="Joining Date"
+                    value={editDateOfJoining}
+                    onChange={(val) => setEditDateOfJoining(val)}
                   />
                 </div>
               </div>
