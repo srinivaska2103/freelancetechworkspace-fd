@@ -20,9 +20,12 @@ import {
   Clock,
   RefreshCw,
   Trash2,
-  AlertTriangle
+  AlertTriangle,
+  Pencil
 } from 'lucide-react';
 import { Modal } from '@/components/modals/Modal';
+import { CustomSelect } from '@/components/ui/CustomSelect';
+import { ModernDatePicker } from '@/components/forms/ModernDatePicker';
 import axios from '@/lib/axios';
 import { toast } from '@/components/common/Toast';
 
@@ -47,8 +50,64 @@ export default function AllProjectsListPage() {
   const [priority, setPriority] = useState('');
   const [projectToDelete, setProjectToDelete] = useState(null);
   const [isDeletingProject, setIsDeletingProject] = useState(false);
+  const [projectToEdit, setProjectToEdit] = useState(null);
+  const [isEditingProject, setIsEditingProject] = useState(false);
+  const [editForm, setEditForm] = useState({
+    name: '',
+    type: 'FIXED',
+    priority: 'MEDIUM',
+    projectManagerId: '',
+    totalValue: '',
+    startDate: '',
+    endDate: '',
+    description: ''
+  });
 
   const canDelete = isCeo || isAdmin || isPm;
+
+  const handleOpenEdit = (p) => {
+    setProjectToEdit(p);
+    setEditForm({
+      name: p.name || '',
+      type: p.type || 'FIXED',
+      priority: p.priority || 'MEDIUM',
+      projectManagerId: p.projectManagerId || p.projectManager?.id || '',
+      totalValue: p.totalValue ?? p.budget ?? '',
+      startDate: p.startDate ? new Date(p.startDate).toISOString().split('T')[0] : '',
+      endDate: p.endDate ? new Date(p.endDate).toISOString().split('T')[0] : '',
+      description: p.description || ''
+    });
+  };
+
+  const handleEditProject = async (e) => {
+    e.preventDefault();
+    if (!projectToEdit) return;
+    if (!editForm.name.trim()) {
+      toast.error('Project name is required.');
+      return;
+    }
+    setIsEditingProject(true);
+    try {
+      await axios.put(`/projects/${projectToEdit.id}`, {
+        name: editForm.name.trim(),
+        type: editForm.type,
+        priority: editForm.priority,
+        projectManagerId: editForm.projectManagerId || null,
+        totalValue: editForm.totalValue !== '' ? parseFloat(editForm.totalValue) : undefined,
+        budget: editForm.totalValue !== '' ? parseFloat(editForm.totalValue) : undefined,
+        startDate: editForm.startDate || null,
+        endDate: editForm.endDate || null,
+        description: editForm.description
+      });
+      toast.success(`Project "${editForm.name.trim()}" updated successfully.`);
+      setProjectToEdit(null);
+      refetchProjects();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update project.');
+    } finally {
+      setIsEditingProject(false);
+    }
+  };
 
   const handleDeleteProject = async () => {
     if (!projectToDelete) return;
@@ -320,13 +379,22 @@ export default function AllProjectsListPage() {
                           Workspace &rarr;
                         </Link>
                         {canDelete && (
-                          <button
-                            onClick={() => setProjectToDelete(p)}
-                            title="Delete Project"
-                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <>
+                            <button
+                              onClick={() => handleOpenEdit(p)}
+                              title="Edit Project"
+                              className="p-1.5 text-slate-400 hover:text-[#6A00F4] hover:bg-purple-50 rounded-lg transition"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => setProjectToDelete(p)}
+                              title="Delete Project"
+                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </>
                         )}
                       </div>
                     </td>
@@ -402,6 +470,119 @@ export default function AllProjectsListPage() {
                 className="px-4 py-2 rounded-[10px] bg-[#2563EB] text-white font-semibold disabled:opacity-50"
               >
                 {isUpdatingProject ? 'Saving...' : 'Update Status'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Edit Project Modal */}
+      {projectToEdit && (
+        <Modal
+          title={`Edit Project – ${projectToEdit.projectCode}`}
+          isOpen={Boolean(projectToEdit)}
+          onClose={() => !isEditingProject && setProjectToEdit(null)}
+        >
+          <form onSubmit={handleEditProject} className="space-y-4 text-xs">
+            <div>
+              <label className="block font-semibold text-[#111827] mb-1">Project Name *</label>
+              <input
+                type="text"
+                required
+                value={editForm.name}
+                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                className="w-full p-2.5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#111827]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <CustomSelect
+                label="Type"
+                value={editForm.type}
+                onChange={(val) => setEditForm({ ...editForm, type: val })}
+                options={[
+                  { value: 'FIXED', label: 'Fixed' },
+                  { value: 'MILESTONE', label: 'Milestone' },
+                  { value: 'RETAINER', label: 'Retainer' },
+                  { value: 'HOURLY', label: 'Hourly' }
+                ]}
+              />
+              <CustomSelect
+                label="Priority"
+                value={editForm.priority}
+                onChange={(val) => setEditForm({ ...editForm, priority: val })}
+                options={[
+                  { value: 'LOW', label: 'Low' },
+                  { value: 'MEDIUM', label: 'Medium' },
+                  { value: 'HIGH', label: 'High' },
+                  { value: 'URGENT', label: 'Urgent' }
+                ]}
+              />
+            </div>
+
+            <CustomSelect
+              label="Assigned Project Manager"
+              value={editForm.projectManagerId}
+              onChange={(val) => setEditForm({ ...editForm, projectManagerId: val })}
+              placeholder="-- Unassigned --"
+              options={[
+                { value: '', label: '-- Unassigned --' },
+                ...(employees || []).map((emp) => ({
+                  value: emp.id,
+                  label: `${emp.user?.firstName || ''} ${emp.user?.lastName || ''} (${emp.employeeCode || 'EMP'})`
+                }))
+              ]}
+            />
+
+            <div>
+              <label className="block font-semibold text-[#111827] mb-1">Contract Value (₹)</label>
+              <input
+                type="number"
+                step="0.01"
+                value={editForm.totalValue}
+                onChange={(e) => setEditForm({ ...editForm, totalValue: e.target.value })}
+                className="w-full p-2.5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#111827]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <ModernDatePicker
+                label="Start Date"
+                value={editForm.startDate}
+                onChange={(val) => setEditForm({ ...editForm, startDate: val })}
+              />
+              <ModernDatePicker
+                label="Due Date"
+                value={editForm.endDate}
+                onChange={(val) => setEditForm({ ...editForm, endDate: val })}
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold text-[#111827] mb-1">Description</label>
+              <textarea
+                rows={3}
+                value={editForm.description}
+                onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                className="w-full p-2.5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#111827]"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isEditingProject}
+                onClick={() => setProjectToEdit(null)}
+                className="px-3 py-2 rounded-[10px] border border-[#E2E8F0] text-[#64748B]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isEditingProject}
+                className="px-4 py-2 rounded-[10px] bg-[#6A00F4] hover:bg-[#5400C7] text-white font-semibold disabled:opacity-50"
+              >
+                {isEditingProject ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
           </form>

@@ -95,6 +95,8 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
   const [mAmount, setMAmount] = useState('');
 
   const [isTaskModal, setIsTaskModal] = useState(false);
+  const [isAssigneePickerOpen, setIsAssigneePickerOpen] = useState(false);
+  const [assigneeSearch, setAssigneeSearch] = useState('');
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDesc, setTaskDesc] = useState('');
   const [taskAssignee, setTaskAssignee] = useState('');
@@ -579,35 +581,30 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
       {isAddMemberModal && (
         <Modal title="Assign Team Member" isOpen={isAddMemberModal} onClose={() => setIsAddMemberModal(false)}>
           <form onSubmit={handleAddMember} className="space-y-4 text-xs">
-            <div>
-              <label className="block font-semibold text-[#111827] mb-1">Employee</label>
-              <select
-                required
-                value={selectedEmpId}
-                onChange={(e) => setSelectedEmpId(e.target.value)}
-                className="w-full p-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC]"
-              >
-                <option value="">-- Choose Employee --</option>
-                {employees.map((emp) => (
-                  <option key={emp.id} value={emp.id}>
-                    {emp.user?.firstName} {emp.user?.lastName} ({emp.employeeCode})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block font-semibold text-[#111827] mb-1">Project Role</label>
-              <select
-                value={memberRole}
-                onChange={(e) => setMemberRole(e.target.value)}
-                className="w-full p-2 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC]"
-              >
-                <option value="DEVELOPER">Developer / Engineer</option>
-                <option value="TECH_LEAD">Tech Lead</option>
-                <option value="DESIGNER">UI/UX Designer</option>
-                <option value="QA_ENGINEER">QA Specialist</option>
-              </select>
-            </div>
+            <CustomSelect
+              label="Employee"
+              value={selectedEmpId}
+              onChange={(val) => setSelectedEmpId(val)}
+              placeholder="-- Choose Employee --"
+              options={[
+                { value: '', label: '-- Choose Employee --' },
+                ...employees.map((emp) => ({
+                  value: emp.id,
+                  label: `${emp.user?.firstName || ''} ${emp.user?.lastName || ''} (${emp.employeeCode || 'EMP'})`
+                }))
+              ]}
+            />
+            <CustomSelect
+              label="Project Role"
+              value={memberRole}
+              onChange={(val) => setMemberRole(val)}
+              options={[
+                { value: 'DEVELOPER', label: 'Developer / Engineer' },
+                { value: 'TECH_LEAD', label: 'Tech Lead' },
+                { value: 'DESIGNER', label: 'UI/UX Designer' },
+                { value: 'QA_ENGINEER', label: 'QA Specialist' }
+              ]}
+            />
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setIsAddMemberModal(false)} className="px-3 py-1.5 border rounded-[8px]">
                 Cancel
@@ -617,6 +614,85 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
               </button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {/* Assignee Picker Pop-up Modal */}
+      {isAssigneePickerOpen && (
+        <Modal
+          title="Select Task Assignee"
+          isOpen={isAssigneePickerOpen}
+          onClose={() => setIsAssigneePickerOpen(false)}
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-3 text-xs">
+            <input
+              type="text"
+              value={assigneeSearch}
+              onChange={(e) => setAssigneeSearch(e.target.value)}
+              placeholder="Search employee by name or code..."
+              autoFocus
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-hidden focus:border-[#6A00F4]"
+            />
+
+            <div className="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setTaskAssignee('');
+                  setIsAssigneePickerOpen(false);
+                }}
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+                  !taskAssignee
+                    ? 'border-[#6A00F4] bg-purple-50 text-[#6A00F4] font-semibold'
+                    : 'border-slate-100 hover:bg-slate-50 text-slate-600'
+                }`}
+              >
+                <span>-- Unassigned --</span>
+                {!taskAssignee && <CheckCircle2 className="w-4 h-4" />}
+              </button>
+
+              {employees
+                .filter((emp) => {
+                  const full = `${emp.user?.firstName || ''} ${emp.user?.lastName || ''} ${emp.employeeCode || ''}`.toLowerCase();
+                  return full.includes(assigneeSearch.toLowerCase());
+                })
+                .map((emp) => {
+                  const uid = emp.user?.id;
+                  const isSelected = taskAssignee === uid;
+                  return (
+                    <button
+                      key={emp.id}
+                      type="button"
+                      onClick={() => {
+                        setTaskAssignee(uid);
+                        setIsAssigneePickerOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+                        isSelected
+                          ? 'border-[#6A00F4] bg-purple-50 text-[#6A00F4]'
+                          : 'border-slate-100 hover:bg-slate-50 text-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-[#6A00F4] text-white font-bold text-[11px] flex items-center justify-center">
+                          {emp.user?.firstName?.[0] || 'E'}
+                        </div>
+                        <div>
+                          <div className="font-semibold">
+                            {emp.user?.firstName} {emp.user?.lastName}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {emp.employeeCode} • {emp.designation?.title || emp.user?.role}
+                          </div>
+                        </div>
+                      </div>
+                      {isSelected && <CheckCircle2 className="w-4 h-4 text-[#6A00F4]" />}
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
         </Modal>
       )}
 
@@ -665,6 +741,85 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
         </Modal>
       )}
 
+      {/* Assignee Picker Pop-up Modal */}
+      {isAssigneePickerOpen && (
+        <Modal
+          title="Select Task Assignee"
+          isOpen={isAssigneePickerOpen}
+          onClose={() => setIsAssigneePickerOpen(false)}
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-3 text-xs">
+            <input
+              type="text"
+              value={assigneeSearch}
+              onChange={(e) => setAssigneeSearch(e.target.value)}
+              placeholder="Search employee by name or code..."
+              autoFocus
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-hidden focus:border-[#6A00F4]"
+            />
+
+            <div className="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setTaskAssignee('');
+                  setIsAssigneePickerOpen(false);
+                }}
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+                  !taskAssignee
+                    ? 'border-[#6A00F4] bg-purple-50 text-[#6A00F4] font-semibold'
+                    : 'border-slate-100 hover:bg-slate-50 text-slate-600'
+                }`}
+              >
+                <span>-- Unassigned --</span>
+                {!taskAssignee && <CheckCircle2 className="w-4 h-4" />}
+              </button>
+
+              {employees
+                .filter((emp) => {
+                  const full = `${emp.user?.firstName || ''} ${emp.user?.lastName || ''} ${emp.employeeCode || ''}`.toLowerCase();
+                  return full.includes(assigneeSearch.toLowerCase());
+                })
+                .map((emp) => {
+                  const uid = emp.user?.id;
+                  const isSelected = taskAssignee === uid;
+                  return (
+                    <button
+                      key={emp.id}
+                      type="button"
+                      onClick={() => {
+                        setTaskAssignee(uid);
+                        setIsAssigneePickerOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+                        isSelected
+                          ? 'border-[#6A00F4] bg-purple-50 text-[#6A00F4]'
+                          : 'border-slate-100 hover:bg-slate-50 text-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-[#6A00F4] text-white font-bold text-[11px] flex items-center justify-center">
+                          {emp.user?.firstName?.[0] || 'E'}
+                        </div>
+                        <div>
+                          <div className="font-semibold">
+                            {emp.user?.firstName} {emp.user?.lastName}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {emp.employeeCode} • {emp.designation?.title || emp.user?.role}
+                          </div>
+                        </div>
+                      </div>
+                      {isSelected && <CheckCircle2 className="w-4 h-4 text-[#6A00F4]" />}
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+        </Modal>
+      )}
+
       {/* Create Task Modal */}
       {isTaskModal && (
         <Modal title="Create Project Task" isOpen={isTaskModal} onClose={() => setIsTaskModal(false)}>
@@ -681,19 +836,24 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <CustomSelect
-                  label="Assignee"
-                  value={taskAssignee}
-                  onChange={(val) => setTaskAssignee(val)}
-                  placeholder="-- Unassigned --"
-                  options={[
-                    { value: '', label: '-- Unassigned --' },
-                    ...employees.map((emp) => ({
-                      value: emp.user?.id,
-                      label: `${emp.user?.firstName} ${emp.user?.lastName}`
-                    }))
-                  ]}
-                />
+                <label className="block font-semibold text-[#111827] mb-1">Assignee</label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAssigneeSearch('');
+                    setIsAssigneePickerOpen(true);
+                  }}
+                  className="w-full p-2.5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#6A00F4] text-left flex items-center justify-between transition"
+                >
+                  <span className={taskAssignee ? 'text-[#111827] font-medium' : 'text-slate-400'}>
+                    {(() => {
+                      if (!taskAssignee) return '-- Unassigned --';
+                      const found = employees.find((e) => e.user?.id === taskAssignee);
+                      return found ? `${found.user?.firstName} ${found.user?.lastName}` : '-- Unassigned --';
+                    })()}
+                  </span>
+                  <Users className="w-3.5 h-3.5 text-[#6A00F4]" />
+                </button>
               </div>
               <div>
                 <DatePicker
@@ -712,6 +872,85 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
               </button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {/* Assignee Picker Pop-up Modal */}
+      {isAssigneePickerOpen && (
+        <Modal
+          title="Select Task Assignee"
+          isOpen={isAssigneePickerOpen}
+          onClose={() => setIsAssigneePickerOpen(false)}
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-3 text-xs">
+            <input
+              type="text"
+              value={assigneeSearch}
+              onChange={(e) => setAssigneeSearch(e.target.value)}
+              placeholder="Search employee by name or code..."
+              autoFocus
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-hidden focus:border-[#6A00F4]"
+            />
+
+            <div className="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setTaskAssignee('');
+                  setIsAssigneePickerOpen(false);
+                }}
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+                  !taskAssignee
+                    ? 'border-[#6A00F4] bg-purple-50 text-[#6A00F4] font-semibold'
+                    : 'border-slate-100 hover:bg-slate-50 text-slate-600'
+                }`}
+              >
+                <span>-- Unassigned --</span>
+                {!taskAssignee && <CheckCircle2 className="w-4 h-4" />}
+              </button>
+
+              {employees
+                .filter((emp) => {
+                  const full = `${emp.user?.firstName || ''} ${emp.user?.lastName || ''} ${emp.employeeCode || ''}`.toLowerCase();
+                  return full.includes(assigneeSearch.toLowerCase());
+                })
+                .map((emp) => {
+                  const uid = emp.user?.id;
+                  const isSelected = taskAssignee === uid;
+                  return (
+                    <button
+                      key={emp.id}
+                      type="button"
+                      onClick={() => {
+                        setTaskAssignee(uid);
+                        setIsAssigneePickerOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+                        isSelected
+                          ? 'border-[#6A00F4] bg-purple-50 text-[#6A00F4]'
+                          : 'border-slate-100 hover:bg-slate-50 text-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-[#6A00F4] text-white font-bold text-[11px] flex items-center justify-center">
+                          {emp.user?.firstName?.[0] || 'E'}
+                        </div>
+                        <div>
+                          <div className="font-semibold">
+                            {emp.user?.firstName} {emp.user?.lastName}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {emp.employeeCode} • {emp.designation?.title || emp.user?.role}
+                          </div>
+                        </div>
+                      </div>
+                      {isSelected && <CheckCircle2 className="w-4 h-4 text-[#6A00F4]" />}
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
         </Modal>
       )}
 
@@ -756,6 +995,85 @@ export default function ProjectWorkspaceDetailsPage({ params }) {
               </button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {/* Assignee Picker Pop-up Modal */}
+      {isAssigneePickerOpen && (
+        <Modal
+          title="Select Task Assignee"
+          isOpen={isAssigneePickerOpen}
+          onClose={() => setIsAssigneePickerOpen(false)}
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-3 text-xs">
+            <input
+              type="text"
+              value={assigneeSearch}
+              onChange={(e) => setAssigneeSearch(e.target.value)}
+              placeholder="Search employee by name or code..."
+              autoFocus
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-hidden focus:border-[#6A00F4]"
+            />
+
+            <div className="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setTaskAssignee('');
+                  setIsAssigneePickerOpen(false);
+                }}
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+                  !taskAssignee
+                    ? 'border-[#6A00F4] bg-purple-50 text-[#6A00F4] font-semibold'
+                    : 'border-slate-100 hover:bg-slate-50 text-slate-600'
+                }`}
+              >
+                <span>-- Unassigned --</span>
+                {!taskAssignee && <CheckCircle2 className="w-4 h-4" />}
+              </button>
+
+              {employees
+                .filter((emp) => {
+                  const full = `${emp.user?.firstName || ''} ${emp.user?.lastName || ''} ${emp.employeeCode || ''}`.toLowerCase();
+                  return full.includes(assigneeSearch.toLowerCase());
+                })
+                .map((emp) => {
+                  const uid = emp.user?.id;
+                  const isSelected = taskAssignee === uid;
+                  return (
+                    <button
+                      key={emp.id}
+                      type="button"
+                      onClick={() => {
+                        setTaskAssignee(uid);
+                        setIsAssigneePickerOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+                        isSelected
+                          ? 'border-[#6A00F4] bg-purple-50 text-[#6A00F4]'
+                          : 'border-slate-100 hover:bg-slate-50 text-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-[#6A00F4] text-white font-bold text-[11px] flex items-center justify-center">
+                          {emp.user?.firstName?.[0] || 'E'}
+                        </div>
+                        <div>
+                          <div className="font-semibold">
+                            {emp.user?.firstName} {emp.user?.lastName}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {emp.employeeCode} • {emp.designation?.title || emp.user?.role}
+                          </div>
+                        </div>
+                      </div>
+                      {isSelected && <CheckCircle2 className="w-4 h-4 text-[#6A00F4]" />}
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
         </Modal>
       )}
     </div>

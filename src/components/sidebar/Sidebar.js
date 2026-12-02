@@ -101,6 +101,7 @@ const CEO_ALL_TABS_NAV_TREE = [
         icon: FolderKanban,
         children: [
           { label: 'Projects Hub', href: '/ceo/projects', icon: FolderKanban },
+          { label: 'Employee Availability', href: '/ceo/availability', icon: UserCheck },
           { label: 'Project Calendar', href: '/ceo/projects/calendar', icon: CalendarDays },
           { label: 'Project Milestones', href: '/ceo/projects/milestones', icon: CheckSquare },
           { label: 'Task Management', href: '/ceo/tasks', icon: Target },
@@ -192,6 +193,7 @@ const HR_NAV_TREE = [
       { label: 'Departments', href: '/hr/organization/departments', icon: Building2 },
       { label: 'Designations', href: '/hr/organization/designations', icon: CheckSquare },
       { label: 'Attendance', href: '/hr/attendance', icon: Clock },
+      { label: 'Employee Availability', href: '/hr/availability', icon: UserCheck },
       { label: 'Leave Requests', href: '/hr/leave-requests', icon: FileText },
       { label: 'Holidays', href: '/hr/holidays', icon: CalendarDays },
       { label: 'Payroll', href: '/hr/payroll', icon: Wallet },
@@ -214,6 +216,7 @@ const PM_NAV_TREE = [
       { label: 'Projects', href: '/project-manager/projects', icon: FolderKanban },
       { label: 'Tasks', href: '/project-manager/tasks', icon: Target },
       { label: 'Team', href: '/project-manager/team', icon: Users },
+      { label: 'Employee Availability', href: '/project-manager/availability', icon: UserCheck },
       { label: 'Clients', href: '/project-manager/clients', icon: Users },
       { label: 'Milestones', href: '/project-manager/milestones', icon: CheckSquare },
       { label: 'Attendance', href: '/project-manager/attendance', icon: Clock },
@@ -248,6 +251,7 @@ const TL_NAV_TREE = [
     items: [
       { label: 'Tasks', href: '/team-leader/tasks', icon: Target },
       { label: 'Projects', href: '/team-leader/projects', icon: FolderKanban },
+      { label: 'Employee Availability', href: '/team-leader/availability', icon: UserCheck },
       { label: 'Attendance', href: '/team-leader/attendance', icon: Clock },
       { label: 'Leave Requests', href: '/team-leader/leave', icon: CalendarDays },
       { label: 'Expense Claims', href: '/team-leader/claims', icon: ReceiptText },

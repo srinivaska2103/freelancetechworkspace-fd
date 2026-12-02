@@ -131,8 +131,8 @@ export default function AllClientsPage() {
     setFormError('');
     setFormSuccess('');
 
-    if (!formData.companyName || !formData.email) {
-      setFormError('Company name and email address are required.');
+    if (!formData.companyName) {
+      setFormError('Company name is required.');
       return;
     }
 
@@ -446,14 +446,13 @@ export default function AllClientsPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="font-semibold text-slate-700 dark:text-slate-300">Official Email *</label>
+              <label className="font-semibold text-slate-700 dark:text-slate-300">Official Email</label>
               <input
                 type="email"
                 name="email"
-                required
                 value={formData.email}
                 onChange={handleFormChange}
-                placeholder="contact@nexus.com"
+                placeholder="contact@nexus.com (optional)"
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]"
               />
             </div>
