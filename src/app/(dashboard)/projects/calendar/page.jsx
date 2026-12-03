@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useProjects } from '@/features/projects/hooks/useProjects';
+import { useCrm } from '@/features/crm/hooks/useCrm';
+import { ProjectCalendarSpreadsheet } from '@/features/projects/components/ProjectCalendarSpreadsheet';
 import { usePathname } from 'next/navigation';
 import { extractCompanySlugFromPath } from '@/utils/companyHelper';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -26,7 +28,8 @@ export default function ProjectCalendarPage() {
   const currentRole = matchedRole || (user?.role ? user.role.toLowerCase().replace(/_/g, '-') : 'employee');
 
   const [filterType, setFilterType] = useState('ALL'); // 'ALL' | 'PROJECTS' | 'MILESTONES' | 'TASKS'
-  const { calendarEvents, isCalendarLoading, refetchCalendar } = useProjects();
+  const { calendarEvents, isCalendarLoading, refetchCalendar, refetchTasks } = useProjects();
+  const { employees } = useCrm();
 
   const { projects: rawProjects = [], milestones: rawMilestones = [], tasks: rawTasks = [] } = calendarEvents;
 
@@ -92,6 +95,21 @@ export default function ProjectCalendarPage() {
     .filter((e) => filterType === 'ALL' || e.type === filterType)
     .sort((a, b) => new Date(a.date) - new Date(b.date));
 
+  if (!isEmployeeView && ['ceo', 'admin', 'project-manager', 'team-leader'].includes(currentRole)) {
+    return (
+      <ProjectCalendarSpreadsheet
+        projects={rawProjects}
+        tasks={rawTasks}
+        employees={employees || []}
+        userRole={user?.role || currentRole.toUpperCase().replace(/-/g, '_')}
+        onRefresh={() => {
+          refetchCalendar?.();
+          refetchTasks?.();
+        }}
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -135,7 +153,22 @@ export default function ProjectCalendarPage() {
             {events.map((evt) => {
               const eventDate = new Date(evt.date);
               const isPast = eventDate < new Date() && evt.status !== 'COMPLETED';
-              return (
+              if (!isEmployeeView && ['ceo', 'admin', 'project-manager', 'team-leader'].includes(currentRole)) {
+    return (
+      <ProjectCalendarSpreadsheet
+        projects={rawProjects}
+        tasks={rawTasks}
+        employees={employees || []}
+        userRole={user?.role || currentRole.toUpperCase().replace(/-/g, '_')}
+        onRefresh={() => {
+          refetchCalendar?.();
+          refetchTasks?.();
+        }}
+      />
+    );
+  }
+
+  return (
                 <div
                   key={evt.id}
                   className={`p-3.5 rounded-[12px] border text-xs flex items-center justify-between transition ${

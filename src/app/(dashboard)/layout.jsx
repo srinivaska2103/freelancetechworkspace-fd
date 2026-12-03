@@ -10,11 +10,13 @@ import { Header } from '@/components/header/Header';
 import { LoadingSpinner } from '@/components/common/Feedback';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useUnreadTabTitle } from '@/hooks/useUnreadTabTitle';
 
 export default function DashboardLayout({ children, companySlug: propCompanySlug }) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, isAuthenticated, isLoading, initializeAuth } = useAuthStore();
+  useUnreadTabTitle('Freelance Tech');
   const lastPathRef = useRef(pathname);
 
   const activeCompanySlug = propCompanySlug || extractCompanySlugFromPath(pathname);

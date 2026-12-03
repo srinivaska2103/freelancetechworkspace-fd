@@ -156,7 +156,7 @@ export default function AllClientsPage() {
         ...formData,
         primaryContact: formData.primaryContact.name ? formData.primaryContact : undefined
       });
-      setFormSuccess('Client registered successfully in PostgreSQL!');
+      setFormSuccess('Client registered successfully!');
       setTimeout(() => {
         setIsAddModalOpen(false);
         setFormSuccess('');

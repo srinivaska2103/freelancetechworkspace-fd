@@ -3,6 +3,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuthStore } from '@/store';
 import { chatService } from '@/services/chatService';
+import apiClient from '@/services/api';
+import { EmptyChatState } from './EmptyChatState';
+import { ChatWallpaper } from './ChatWallpaper';
 import { getSocket } from '@/services/socket';
 import {
   MessageSquare,
@@ -50,6 +53,25 @@ export default function ChatView() {
 
   // Online users presence tracking (Set of user IDs)
   const [onlineUserIds, setOnlineUserIds] = useState(new Set());
+  const [userActivityMap, setUserActivityMap] = useState({});
+  const [seenByMsg, setSeenByMsg] = useState(null);
+  const seenEmittedRef = useRef(new Set());
+
+  useEffect(() => {
+    if (!activeConvId || !messages.length || !user?.id) return;
+    const socket = getSocket();
+    if (!socket) return;
+    const unreadIds = messages
+      .filter((m) => m.senderId !== user.id && !seenEmittedRef.current.has(m.id))
+      .map((m) => m.id);
+    if (unreadIds.length > 0) {
+      unreadIds.forEach((id) => seenEmittedRef.current.add(id));
+      socket.emit('message:seen', { conversationId: activeConvId, messageIds: unreadIds });
+      if (typeof window !== 'undefined') {
+        setTimeout(() => window.dispatchEvent(new Event('chat:unread-sync')), 300);
+      }
+    }
+  }, [activeConvId, messages, user?.id]);
 
   // Composer states
   const [inputText, setInputText] = useState('');
@@ -183,6 +205,14 @@ export default function ChatView() {
     const socket = getSocket();
 
     const handleConnect = () => {
+      if (activeConvId && messages.length > 0) {
+        const unreadIds = messages
+          .filter((m) => m.senderId !== user?.id)
+          .map((m) => m.id);
+        if (unreadIds.length > 0) {
+          socket.emit('message:seen', { conversationId: activeConvId, messageIds: unreadIds });
+        }
+      }
       if (activeConvId) {
         socket.emit('conversation:join', activeConvId);
       }
@@ -203,18 +233,20 @@ export default function ChatView() {
         chatService.markAsRead(activeConvId);
       }
 
-      // Update conversations list last message
-      setConversations((prev) =>
-        prev.map((c) =>
+      // Update conversations list last message & reorder to top
+      setConversations((prev) => {
+        const updated = prev.map((c) =>
           c.id === newMsg.conversationId
             ? {
                 ...c,
                 messages: [newMsg],
+                updatedAt: newMsg.createdAt || new Date().toISOString(),
                 unreadCount: c.id === activeConvId ? 0 : (c.unreadCount || 0) + 1
               }
             : c
-        )
-      );
+        );
+        return [...updated].sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+      });
     };
 
     const handleMessageEdited = (editedMsg) => {
@@ -264,16 +296,20 @@ export default function ChatView() {
       }
     };
 
-    const handleUserStatus = ({ userId, status }) => {
+    const handleUserStatus = ({ userId, status, activityStatus }) => {
+      const normalizedStatus = (status || '').toUpperCase();
       setOnlineUserIds((prev) => {
         const next = new Set(prev);
-        if (status === 'ONLINE') {
+        if (normalizedStatus === 'ONLINE') {
           next.add(userId);
         } else {
           next.delete(userId);
         }
         return next;
       });
+      if (activityStatus) {
+        setUserActivityMap((prev) => ({ ...prev, [userId]: activityStatus }));
+      }
     };
 
     const handleConversationDeleted = ({ conversationId }) => {
@@ -294,8 +330,34 @@ export default function ChatView() {
       }
     };
 
+    const handleMessageStatus = ({ conversationId, messageIds, messageId, userId: readerId, userName, status, timestamp }) => {
+      if (conversationId !== activeConvId) return;
+      const targetIds = new Set(messageIds || (messageId ? [messageId] : []));
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (!targetIds.has(m.id)) return m;
+          if (status === 'SEEN') {
+            const existing = m.readBy || m.reads || m.seenBy || [];
+            const already = existing.some((r) => (r.userId || r.user?.id || r.id) === readerId);
+            const nextReadBy = already
+              ? existing
+              : [...existing, { userId: readerId, user: { id: readerId, name: userName }, readAt: timestamp || new Date() }];
+            return { ...m, status: 'SEEN', readBy: nextReadBy };
+          }
+          if (status === 'DELIVERED' && m.status !== 'SEEN') {
+            return { ...m, status: 'DELIVERED' };
+          }
+          return m;
+        })
+      );
+    };
+
     socket.on('users:online', handleUsersOnline);
+    if (socket.connected) {
+      socket.emit('users:get');
+    }
     socket.on('user:status', handleUserStatus);
+    socket.on('message:status', handleMessageStatus);
     socket.on('message:new', handleNewMessage);
     socket.on('message:edited', handleMessageEdited);
     socket.on('message:deleted', handleMessageDeleted);
@@ -313,6 +375,7 @@ export default function ChatView() {
       socket.off('connect', handleConnect);
       socket.off('users:online', handleUsersOnline);
       socket.off('user:status', handleUserStatus);
+      socket.off('message:status', handleMessageStatus);
       socket.off('message:new', handleNewMessage);
       socket.off('message:edited', handleMessageEdited);
       socket.off('message:deleted', handleMessageDeleted);
@@ -671,12 +734,15 @@ export default function ChatView() {
       };
     }
     const otherMember = conv.members?.find((m) => m.userId !== user?.id)?.user;
-    const isOnline = otherMember ? onlineUserIds.has(otherMember.id) : false;
+    const isOnline = otherMember
+      ? onlineUserIds.has(otherMember.id) || Boolean(otherMember.isOnline || otherMember.isCheckedIn)
+      : false;
     return {
       title: otherMember ? `${otherMember.firstName} ${otherMember.lastName}` : 'Direct Chat',
       subtitle: otherMember?.employee?.designation?.title || otherMember?.role || 'Staff Member',
       avatar: otherMember?.avatarUrl,
       isOnline: isOnline,
+      activityStatus: otherMember?.id ? (userActivityMap[otherMember.id] || otherMember?.activityStatus) : undefined,
       isGroup: false
     };
   };
@@ -756,7 +822,20 @@ export default function ChatView() {
         {/* Conversation List Items */}
         <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
           {loading ? (
-            <div className="p-8 text-center text-xs text-slate-400">Loading chats...</div>
+            <div className="p-3 space-y-3" aria-label="Loading chats">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <div key={n} className="flex items-center gap-3 p-2.5 rounded-xl animate-pulse">
+                  <div className="w-11 h-11 rounded-2xl bg-slate-200 dark:bg-slate-800 shrink-0" />
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="h-3.5 w-28 rounded-md bg-slate-200 dark:bg-slate-800" />
+                      <div className="h-2.5 w-10 rounded-md bg-slate-100 dark:bg-slate-800/70" />
+                    </div>
+                    <div className="h-3 w-40 rounded-md bg-slate-100 dark:bg-slate-800/70" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : conversations.length === 0 ? (
             <div className="p-8 text-center">
               <p className="text-xs text-slate-500 dark:text-slate-400">No conversations found</p>
@@ -861,7 +940,15 @@ export default function ChatView() {
               <div className="min-w-0">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">{activeMeta.title}</h3>
                 <p className="text-xs text-slate-400 truncate">
-                  {activeMeta.isGroup ? activeMeta.subtitle : activeMeta.isOnline ? 'Active Now' : 'Offline'}
+                  {activeMeta.isGroup
+                    ? activeMeta.subtitle
+                    : activeMeta.activityStatus === 'ON_BREAK'
+                    ? 'On Break'
+                    : activeMeta.activityStatus === 'ON_LUNCH'
+                    ? 'At Lunch'
+                    : activeMeta.isOnline
+                    ? 'Active Now'
+                    : 'Offline'}
                 </p>
               </div>
             </div>
@@ -931,19 +1018,28 @@ export default function ChatView() {
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          <div className="relative flex-1 overflow-hidden">
+            <ChatWallpaper />
+            <div className="relative z-10 h-full overflow-y-auto p-6 space-y-4">
             {msgLoading ? (
-              <div className="h-full flex items-center justify-center text-xs text-slate-400">Loading messages...</div>
-            ) : messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6">
-                <div className="w-14 h-14 rounded-2xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-3">
-                  <MessageSquare className="w-7 h-7" />
+              <div className="space-y-4 p-4" aria-label="Loading messages">
+                <div className="flex items-end gap-2 animate-pulse">
+                  <div className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 shrink-0" />
+                  <div className="h-11 w-48 rounded-2xl rounded-bl-sm bg-slate-200 dark:bg-slate-800" />
                 </div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">Say hello to {activeMeta.title}!</h4>
-                <p className="text-xs text-slate-400 max-w-xs mt-1">
-                  Start your encrypted company discussion, share documents, or send a voice message.
-                </p>
+                <div className="flex justify-end animate-pulse">
+                  <div className="h-12 w-56 rounded-2xl rounded-br-sm bg-purple-200/70 dark:bg-purple-900/40" />
+                </div>
+                <div className="flex items-end gap-2 animate-pulse">
+                  <div className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 shrink-0" />
+                  <div className="h-16 w-64 rounded-2xl rounded-bl-sm bg-slate-200 dark:bg-slate-800" />
+                </div>
+                <div className="flex justify-end animate-pulse">
+                  <div className="h-10 w-36 rounded-2xl rounded-br-sm bg-purple-200/70 dark:bg-purple-900/40" />
+                </div>
               </div>
+            ) : messages.length === 0 ? (
+              <EmptyChatState isGroup={activeMeta.isGroup} title={activeMeta.title} />
             ) : (
               messages.map((msg) => {
                 const isMe = msg.senderId === user?.id;
@@ -988,41 +1084,58 @@ export default function ChatView() {
                         {/* File Attachment */}
                         {msg.attachments && msg.attachments.length > 0 && msg.messageType !== 'AUDIO' && (
                           <div className="space-y-2 mb-2">
-                            {msg.attachments.map((att) => (
-                              <div
-                                key={att.id}
-                                className={`flex items-center gap-2 p-2 rounded-xl text-xs ${
-                                  isMe ? 'bg-purple-700 text-white' : 'bg-slate-200 dark:bg-slate-700'
-                                }`}
-                              >
-                                {att.mimeType.startsWith('image/') ? (
-                                  <img
-                                    src={getFileUrl(att.storagePath)}
-                                    alt={att.fileName}
-                                    className="max-h-48 rounded-lg object-cover"
-                                  />
-                                ) : (
-                                  <>
-                                    <FileText className="w-4 h-4 flex-shrink-0" />
-                                    <span className="truncate flex-1 font-medium">{att.fileName}</span>
-                                    <a
-                                      href={getFileUrl(att.storagePath)}
-                                      download
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="p-1 hover:opacity-80"
-                                    >
-                                      <Download className="w-4 h-4" />
-                                    </a>
-                                  </>
-                                )}
-                              </div>
-                            ))}
+                            {msg.attachments.map((att) =>
+                              att.mimeType.startsWith('image/') ? (
+                                <img
+                                  key={att.id}
+                                  src={getFileUrl(att.storagePath)}
+                                  alt={att.fileName}
+                                  className="w-full max-h-60 rounded-xl object-cover cursor-pointer"
+                                />
+                              ) : (
+                                <div
+                                  key={att.id}
+                                  className={`flex items-center gap-2 p-2 rounded-xl text-xs ${
+                                    isMe ? 'bg-purple-700 text-white' : 'bg-slate-200 dark:bg-slate-700'
+                                  }`}
+                                >
+                                  <FileText className="w-4 h-4 flex-shrink-0" />
+                                  <span className="truncate flex-1 font-medium">{att.fileName}</span>
+                                  <a
+                                    href={getFileUrl(att.storagePath)}
+                                    download
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="p-1 hover:opacity-80"
+                                  >
+                                    <Download className="w-4 h-4" />
+                                  </a>
+                                </div>
+                              )
+                            )}
                           </div>
                         )}
 
                         {/* Text Content */}
-                        {msg.content && <p className="break-words">{msg.content}</p>}
+                        {msg.content && (
+                          <p className="break-words">
+                            {msg.content.split(/(https?:\/\/[^\s]+)/g).map((part, idx) =>
+                              /^https?:\/\/[^\s]+$/.test(part) ? (
+                                <a
+                                  key={idx}
+                                  href={part}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="underline break-all hover:opacity-80"
+                                >
+                                  {part}
+                                </a>
+                              ) : (
+                                part
+                              )
+                            )}
+                          </p>
+                        )}
 
                         {/* Timestamp & receipts */}
                         <div
@@ -1034,7 +1147,28 @@ export default function ChatView() {
                           <span>
                             {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
-                          {isMe && <CheckCheck className="w-3.5 h-3.5 ml-0.5" />}
+                          {isMe && (() => {
+                            const readers = msg.readBy || msg.reads || msg.seenBy || [];
+                            const hasSeen = readers.length > 0 || msg.status === 'SEEN';
+                            const isDelivered = hasSeen || msg.status === 'DELIVERED';
+                            return (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSeenByMsg(msg);
+                                }}
+                                className="inline-flex items-center ml-0.5 hover:opacity-90 cursor-pointer"
+                                title={hasSeen ? 'Seen by (click for details)' : 'Message status (click for details)'}
+                              >
+                                {isDelivered ? (
+                                  <CheckCheck className={`w-3.5 h-3.5 ${hasSeen ? 'text-sky-300' : 'text-white/80'}`} />
+                                ) : (
+                                  <Check className="w-3.5 h-3.5 text-white/70" />
+                                )}
+                              </button>
+                            );
+                          })()}
                         </div>
                       </div>
 
@@ -1125,6 +1259,7 @@ export default function ChatView() {
             )}
 
             <div ref={messagesEndRef} />
+            </div>
           </div>
 
           {/* Edit Message Indicator Banner */}
@@ -1248,6 +1383,40 @@ export default function ChatView() {
                   placeholder={editingMsg ? 'Edit message...' : 'Write your message...'}
                   value={inputText}
                   onChange={handleInputChange}
+                  onPaste={async (e) => {
+                    const items = Array.from(e.clipboardData?.items || []);
+                    const imageItem = items.find((item) => item.type.startsWith('image/'));
+                    if (!imageItem || !activeConvId) return;
+                    e.preventDefault();
+                    const file = imageItem.getAsFile();
+                    if (!file) return;
+                    try {
+                      const formData = new FormData();
+                      formData.append('file', file);
+                      const uploadRes = await apiClient.post('/chat/upload', formData, {
+                        headers: { 'Content-Type': 'multipart/form-data' }
+                      });
+                      const fileData = uploadRes.data?.data || uploadRes.data;
+                      const uploadedUrl = fileData?.storagePath || fileData?.url || fileData?.fileUrl;
+                      if (uploadedUrl) {
+                        await chatService.sendMessage(activeConvId, {
+                          content: inputText.trim() || '',
+                          type: 'IMAGE',
+                          attachments: [
+                            {
+                              storagePath: uploadedUrl,
+                              mimeType: fileData.mimeType || file.type || 'image/png',
+                              fileName: fileData.fileName || file.name || 'pasted-image.png',
+                              fileSize: fileData.fileSize || file.size
+                            }
+                          ]
+                        });
+                        setInputText('');
+                      }
+                    } catch (err) {
+                      console.error('Paste image failed:', err);
+                    }
+                  }}
                   className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800/70 border border-transparent rounded-2xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600"
                 />
 
@@ -1568,6 +1737,97 @@ export default function ChatView() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {seenByMsg && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#1A1835] w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 dark:border-[#262447] p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#262447] pb-3">
+              <div className="flex items-center gap-2">
+                <CheckCheck className="w-4 h-4 text-sky-500" />
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Message Info</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSeenByMsg(null)}
+                className="text-slate-400 hover:text-slate-600 text-xs font-semibold"
+              >
+                Close
+              </button>
+            </div>
+
+            {(() => {
+              const readers = seenByMsg.readBy || seenByMsg.reads || seenByMsg.seenBy || [];
+              const readerIds = new Set(readers.map((r) => r.userId || r.user?.id || r.id));
+              const recipients = (activeConv?.members || [])
+                .map((m) => m.user || m)
+                .filter((u) => (u.id || u.userId) !== user?.id);
+              const pending = recipients.filter((u) => !readerIds.has(u.id || u.userId));
+
+              return (
+                <div className="space-y-4 max-h-72 overflow-y-auto text-xs">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                      Seen By ({readers.length})
+                    </p>
+                    {readers.length === 0 ? (
+                      <p className="text-slate-400 italic">Not seen by anyone yet.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {readers.map((r, i) => {
+                          const u = r.user || r;
+                          const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || 'Member';
+                          return (
+                            <div key={r.id || i} className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <div className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-[10px]">
+                                  {name.slice(0, 2).toUpperCase()}
+                                </div>
+                                <div>
+                                  <div className="font-semibold text-slate-800 dark:text-white">{name}</div>
+                                  {u.role && <div className="text-[10px] text-slate-400">{u.role}</div>}
+                                </div>
+                              </div>
+                              <span className="text-[10px] text-slate-400">
+                                {r.readAt || r.seenAt ? new Date(r.readAt || r.seenAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Seen'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {pending.length > 0 && (
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                        Pending ({pending.length})
+                      </p>
+                      <div className="space-y-2">
+                        {pending.map((u, i) => {
+                          const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || 'Member';
+                          return (
+                            <div key={u.id || u.userId || i} className="flex items-center justify-between opacity-75">
+                              <div className="flex items-center gap-2">
+                                <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center text-[10px]">
+                                  {name.slice(0, 2).toUpperCase()}
+                                </div>
+                                <div>
+                                  <div className="font-semibold text-slate-700 dark:text-slate-200">{name}</div>
+                                  {u.role && <div className="text-[10px] text-slate-400">{u.role}</div>}
+                                </div>
+                              </div>
+                              <span className="text-[10px] text-slate-400">Not seen yet</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}

@@ -75,7 +75,7 @@ export default function ClientProfilePage({ params }) {
   if (isClientDetailLoading) {
     return (
       <div className="py-20 text-center text-xs text-slate-400">
-        Loading client profile from PostgreSQL...
+        Loading client profile...
       </div>
     );
   }
