@@ -425,10 +425,10 @@ export function ProjectCalendarSpreadsheet({
       <div className="bg-white dark:bg-[#1A1835] rounded-2xl border border-slate-300 dark:border-[#262447] shadow-xs overflow-hidden">
         <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
           <table className="w-full border-collapse text-xs">
-            <thead className="sticky top-0 z-20">
+            <thead className="sticky top-0 z-40">
               <tr className="bg-[#1B365D] text-white font-bold text-[11px] uppercase tracking-wide">
-                <th className="sticky left-0 z-30 bg-[#1B365D] border border-slate-600/40 px-2.5 py-2.5 text-center w-10">#</th>
-                <th className="sticky left-10 z-30 bg-[#1B365D] border border-slate-600/40 px-3 py-2.5 text-left min-w-[115px]">Date</th>
+                <th className="sticky left-0 z-50 bg-[#1B365D] border border-slate-600/40 px-2.5 py-2.5 text-center w-11 min-w-[44px]">#</th>
+                <th className="sticky left-[44px] z-50 bg-[#1B365D] border border-slate-600/40 px-3 py-2.5 text-left min-w-[115px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.2)]">Date</th>
                 <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[100px]">Day</th>
                 <th className="border border-slate-600/40 px-3 py-2.5 text-center min-w-[105px]">Activity Code</th>
                 <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[180px]">Project Name</th>
@@ -456,10 +456,10 @@ export function ProjectCalendarSpreadsheet({
                     key={row.rowKey}
                     className={`${idx % 2 === 0 ? 'bg-white dark:bg-[#1A1835]' : 'bg-slate-50/70 dark:bg-[#16142e]'} hover:bg-purple-50/40`}
                   >
-                    <td className="sticky left-0 z-10 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-[#262447] px-2 py-2 text-center font-mono text-[11px] text-slate-500">
+                    <td className="sticky left-0 z-20 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-[#262447] px-2 py-2 text-center font-mono text-[11px] text-slate-500 w-11 min-w-[44px]">
                       {idx + 1}
                     </td>
-                    <td className="sticky left-10 z-10 bg-inherit border border-slate-200 dark:border-[#262447] px-3 py-2 font-mono font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                    <td className="sticky left-[44px] z-20 bg-white dark:bg-[#1A1835] border border-slate-200 dark:border-[#262447] px-3 py-2 font-mono font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">
                       {row.displayDate}
                     </td>
                     <td className="border border-slate-200 dark:border-[#262447] px-3 py-2 text-slate-600 dark:text-slate-300 whitespace-nowrap">

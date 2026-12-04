@@ -55,6 +55,10 @@ export default function ChatView() {
   const [onlineUserIds, setOnlineUserIds] = useState(new Set());
   const [userActivityMap, setUserActivityMap] = useState({});
   const [seenByMsg, setSeenByMsg] = useState(null);
+  const [reactionDetailsMsg, setReactionDetailsMsg] = useState(null);
+  const [mentionQuery, setMentionQuery] = useState(null);
+  const [mentionIndex, setMentionIndex] = useState(0);
+  const [mentionedUserIds, setMentionedUserIds] = useState([]);
   const seenEmittedRef = useRef(new Set());
 
   useEffect(() => {
@@ -856,10 +860,10 @@ export default function ChatView() {
                 <div
                   key={conv.id}
                   onClick={() => setActiveConvId(conv.id)}
-                  className={`p-3.5 flex items-center justify-between gap-3 cursor-pointer transition group/item ${
+                  className={`mx-2 my-1 p-3 flex items-center justify-between gap-3 cursor-pointer transition-all rounded-2xl group/item ${
                     isActive
-                      ? 'bg-purple-50/70 border-l-4 border-purple-600'
-                      : 'hover:bg-slate-50'
+                      ? 'bg-purple-50/90 dark:bg-purple-950/40 ring-1 ring-purple-200/80 dark:ring-purple-800/50 shadow-xs'
+                      : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/40'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -1119,7 +1123,7 @@ export default function ChatView() {
                         {/* Text Content */}
                         {msg.content && (
                           <p className="break-words">
-                            {msg.content.split(/(https?:\/\/[^\s]+)/g).map((part, idx) =>
+                            {msg.content.split(/(https?:\/\/[^\s]+|@[A-Za-z0-9_.-]+(?:\s[A-Za-z0-9_.-]+)?)/g).map((part, idx) =>
                               /^https?:\/\/[^\s]+$/.test(part) ? (
                                 <a
                                   key={idx}
@@ -1130,6 +1134,15 @@ export default function ChatView() {
                                 >
                                   {part}
                                 </a>
+                              ) : /^@/.test(part) ? (
+                                <span
+                                  key={idx}
+                                  className={`font-semibold px-1 py-0.5 rounded ${
+                                    isMe ? 'bg-white/20 text-white' : 'bg-purple-100 text-purple-700'
+                                  }`}
+                                >
+                                  {part}
+                                </span>
                               ) : (
                                 part
                               )
@@ -1148,7 +1161,14 @@ export default function ChatView() {
                             {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                           {isMe && (() => {
-                            const readers = msg.readBy || msg.reads || msg.seenBy || [];
+                            const explicitReaders = msg.readBy || msg.reads || msg.seenBy || [];
+                            const memberReaders = (activeConv?.members || []).filter(
+                              (m) =>
+                                (m.userId || m.user?.id) !== msg.senderId &&
+                                m.lastReadAt &&
+                                new Date(m.lastReadAt) >= new Date(msg.createdAt)
+                            );
+                            const readers = explicitReaders.length > 0 ? explicitReaders : memberReaders;
                             const hasSeen = readers.length > 0 || msg.status === 'SEEN';
                             const isDelivered = hasSeen || msg.status === 'DELIVERED';
                             return (
@@ -1233,14 +1253,22 @@ export default function ChatView() {
                     {msg.reactions && msg.reactions.length > 0 && (
                       <div className="flex items-center gap-1 mt-1 ml-1">
                         {Array.from(new Set(msg.reactions.map((r) => r.emoji))).map((emoji) => {
-                          const count = msg.reactions.filter((r) => r.emoji === emoji).length;
+                          const emojiReactions = msg.reactions.filter((r) => r.emoji === emoji);
+                          const count = emojiReactions.length;
+                          const iReacted = emojiReactions.some((r) => (r.userId || r.user?.id) === user?.id);
                           return (
-                            <span
+                            <button
                               key={emoji}
-                              className="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full px-2 py-0.5 flex items-center gap-1"
+                              type="button"
+                              onClick={() => setReactionDetailsMsg(msg)}
+                              className={`text-xs border rounded-full px-2 py-0.5 flex items-center gap-1 cursor-pointer transition ${
+                                iReacted
+                                  ? 'bg-purple-100 border-purple-300 text-purple-700 dark:bg-purple-900/50 dark:border-purple-700 dark:text-purple-200'
+                                  : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-200'
+                              }`}
                             >
-                              {emoji} <span className="text-[10px] text-slate-500 font-semibold">{count}</span>
-                            </span>
+                              {emoji} <span className="text-[10px] font-semibold">{count}</span>
+                            </button>
                           );
                         })}
                       </div>
@@ -1378,12 +1406,71 @@ export default function ChatView() {
                   <Smile className="w-5 h-5" />
                 </button>
 
-                <input
-                  type="text"
-                  placeholder={editingMsg ? 'Edit message...' : 'Write your message...'}
-                  value={inputText}
-                  onChange={handleInputChange}
-                  onPaste={async (e) => {
+                <div className="relative flex-1">
+                  {mentionQuery !== null && (() => {
+                    const candidates = (activeConv?.members || [])
+                      .map((m) => m.user || m)
+                      .filter((u) => (u.id || u.userId) !== user?.id)
+                      .filter((u) => {
+                        const name = `${u.firstName || ''} ${u.lastName || ''}`.trim().toLowerCase();
+                        const role = (u.role || '').toLowerCase();
+                        return !mentionQuery || name.includes(mentionQuery.toLowerCase()) || role.includes(mentionQuery.toLowerCase());
+                      })
+                      .slice(0, 6);
+                    if (candidates.length === 0) return null;
+                    return (
+                      <div className="absolute bottom-full left-0 mb-2 w-72 bg-white dark:bg-[#1A1835] rounded-2xl shadow-xl border border-slate-200 dark:border-[#262447] py-1.5 z-40 max-h-56 overflow-y-auto">
+                        {candidates.map((u, idx) => {
+                          const uid = u.id || u.userId;
+                          const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || 'Member';
+                          return (
+                            <button
+                              key={uid}
+                              type="button"
+                              onClick={() => {
+                                const replaced = inputText.replace(/@([^\s@]*)$/, `@${name} `);
+                                setInputText(replaced);
+                                setMentionedUserIds((prev) => (prev.includes(uid) ? prev : [...prev, uid]));
+                                setMentionQuery(null);
+                              }}
+                              className={`w-full px-3 py-2 flex items-center gap-2.5 text-left text-xs transition ${
+                                idx === mentionIndex ? 'bg-purple-50 dark:bg-purple-900/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                              }`}
+                            >
+                              <div className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-[10px] shrink-0">
+                                {name.slice(0, 2).toUpperCase()}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="font-semibold text-slate-900 dark:text-white truncate">{name}</div>
+                                <div className="text-[10px] text-slate-400 truncate">{u.role || 'Staff'}</div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+                  <input
+                    type="text"
+                    placeholder={editingMsg ? 'Edit message...' : 'Write your message...'}
+                    value={inputText}
+                    onChange={(e) => {
+                      handleInputChange(e);
+                      const val = e.target.value;
+                      const match = val.match(/@([^\s@]*)$/);
+                      if (match) {
+                        setMentionQuery(match[1]);
+                        setMentionIndex(0);
+                      } else {
+                        setMentionQuery(null);
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (mentionQuery !== null && e.key === 'Escape') {
+                        setMentionQuery(null);
+                      }
+                    }}
+                    onPaste={async (e) => {
                     const items = Array.from(e.clipboardData?.items || []);
                     const imageItem = items.find((item) => item.type.startsWith('image/'));
                     if (!imageItem || !activeConvId) return;
@@ -1417,8 +1504,9 @@ export default function ChatView() {
                       console.error('Paste image failed:', err);
                     }
                   }}
-                  className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800/70 border border-transparent rounded-2xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  className="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800/70 border border-transparent rounded-2xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600"
                 />
+                </div>
 
                 <button
                   type="button"
@@ -1758,7 +1846,14 @@ export default function ChatView() {
             </div>
 
             {(() => {
-              const readers = seenByMsg.readBy || seenByMsg.reads || seenByMsg.seenBy || [];
+              const explicitReaders = seenByMsg.readBy || seenByMsg.reads || seenByMsg.seenBy || [];
+              const memberReaders = (activeConv?.members || []).filter(
+                (m) =>
+                  (m.userId || m.user?.id) !== seenByMsg.senderId &&
+                  m.lastReadAt &&
+                  new Date(m.lastReadAt) >= new Date(seenByMsg.createdAt)
+              );
+              const readers = explicitReaders.length > 0 ? explicitReaders : memberReaders;
               const readerIds = new Set(readers.map((r) => r.userId || r.user?.id || r.id));
               const recipients = (activeConv?.members || [])
                 .map((m) => m.user || m)
@@ -1828,6 +1923,44 @@ export default function ChatView() {
                 </div>
               );
             })()}
+          </div>
+        </div>
+      )}
+      {reactionDetailsMsg && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#1A1835] w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 dark:border-[#262447] p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#262447] pb-3">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Reactions ({reactionDetailsMsg.reactions?.length || 0})
+              </h3>
+              <button
+                type="button"
+                onClick={() => setReactionDetailsMsg(null)}
+                className="text-slate-400 hover:text-slate-600 text-xs font-semibold"
+              >
+                Close
+              </button>
+            </div>
+            <div className="space-y-2.5 max-h-64 overflow-y-auto text-xs">
+              {(reactionDetailsMsg.reactions || []).map((r, i) => {
+                const u = r.user || {};
+                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || 'Member';
+                return (
+                  <div key={r.id || i} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-[10px]">
+                        {name.slice(0, 2).toUpperCase()}
+                      </div>
+                      <div>
+                        <div className="font-semibold text-slate-800 dark:text-white">{name}</div>
+                        {u.role && <div className="text-[10px] text-slate-400">{u.role}</div>}
+                      </div>
+                    </div>
+                    <span className="text-base">{r.emoji}</span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
