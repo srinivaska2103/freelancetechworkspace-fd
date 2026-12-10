@@ -16,6 +16,7 @@ import {
   Mic,
   Square,
   Smile,
+  BarChart2,
   MoreVertical,
   Pin,
   Check,
@@ -56,6 +57,12 @@ export default function ChatView() {
   const [userActivityMap, setUserActivityMap] = useState({});
   const [seenByMsg, setSeenByMsg] = useState(null);
   const [reactionDetailsMsg, setReactionDetailsMsg] = useState(null);
+  const [showPollModal, setShowPollModal] = useState(false);
+  const [pollQuestion, setPollQuestion] = useState('');
+  const [pollOptions, setPollOptions] = useState(['', '']);
+  const [pollMulti, setPollMulti] = useState(false);
+  const [pollAnon, setPollAnon] = useState(false);
+  const [pollVotes, setPollVotes] = useState({});
   const [mentionQuery, setMentionQuery] = useState(null);
   const [mentionIndex, setMentionIndex] = useState(0);
   const [mentionedUserIds, setMentionedUserIds] = useState([]);
@@ -813,7 +820,7 @@ export default function ChatView() {
                 onClick={() => setFilter(t)}
                 className={`px-3 py-1 rounded-lg text-xs font-medium capitalize transition whitespace-nowrap ${
                   filter === t
-                    ? 'bg-purple-600 text-white shadow-sm'
+                    ? 'bg-[#873CE8] text-white shadow-2xs'
                     : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
@@ -1045,11 +1052,30 @@ export default function ChatView() {
             ) : messages.length === 0 ? (
               <EmptyChatState isGroup={activeMeta.isGroup} title={activeMeta.title} />
             ) : (
-              messages.map((msg) => {
+              messages.map((msg, msgIdx) => {
                 const isMe = msg.senderId === user?.id;
+                const msgDate = msg.createdAt ? new Date(msg.createdAt) : null;
+                const prevDate = msgIdx > 0 && messages[msgIdx - 1]?.createdAt ? new Date(messages[msgIdx - 1].createdAt) : null;
+                const showDateSep =
+                  msgDate && (!prevDate || msgDate.toDateString() !== prevDate.toDateString());
+                const formatDateLabel = (d) => {
+                  const now = new Date();
+                  const yest = new Date();
+                  yest.setDate(now.getDate() - 1);
+                  if (d.toDateString() === now.toDateString()) return 'Today';
+                  if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+                  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                };
                 return (
+                  <div key={msg.id}>
+                    {showDateSep && (
+                      <div className="flex justify-center my-3">
+                        <span className="px-3 py-1 rounded-full bg-white/90 border border-[#E8E8EF] text-[11px] font-semibold text-[#737487] shadow-2xs">
+                          {formatDateLabel(msgDate)}
+                        </span>
+                      </div>
+                    )}
                   <div
-                    key={msg.id}
                     className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} group`}
                   >
                     {!isMe && (
@@ -1070,7 +1096,7 @@ export default function ChatView() {
                       <div
                         className={`rounded-2xl p-3.5 shadow-sm text-xs leading-relaxed relative ${
                           isMe
-                            ? 'bg-purple-600 text-white rounded-br-none'
+                            ? 'bg-[#873CE8] text-white rounded-br-none shadow-2xs'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white rounded-bl-none'
                         }`}
                       >
@@ -1121,7 +1147,54 @@ export default function ChatView() {
                         )}
 
                         {/* Text Content */}
-                        {msg.content && (
+                        {msg.content && msg.content.startsWith('[POLL]') ? (() => {
+                          let poll = null;
+                          try {
+                            poll = JSON.parse(msg.content.slice(6));
+                          } catch {
+                            poll = null;
+                          }
+                          if (!poll) return <p className="break-words">{msg.content}</p>;
+                          const reactions = msg.reactions || [];
+                          const totalVotes = reactions.filter((r) => r.emoji?.startsWith('POLL_OPT_')).length;
+                          return (
+                            <div className="min-w-[230px] space-y-2 py-0.5">
+                              <div className="font-bold text-xs">{poll.question}</div>
+                              <div className="space-y-1.5">
+                                {(poll.options || []).map((opt, idx) => {
+                                  const key = `POLL_OPT_${idx}`;
+                                  const optVotes = reactions.filter((r) => r.emoji === key);
+                                  const iVoted = optVotes.some((r) => (r.userId || r.user?.id) === user?.id);
+                                  const pct = totalVotes > 0 ? Math.round((optVotes.length / totalVotes) * 100) : 0;
+                                  return (
+                                    <button
+                                      key={idx}
+                                      type="button"
+                                      onClick={() => chatService.toggleReaction(msg.id, key)}
+                                      className={`w-full text-left rounded-xl px-2.5 py-1.5 text-[11px] border transition relative overflow-hidden cursor-pointer ${
+                                        isMe
+                                          ? iVoted
+                                            ? 'bg-white/25 border-white/60 text-white'
+                                            : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20'
+                                          : iVoted
+                                          ? 'bg-[#F3EAFF] border-[#873CE8] text-[#211B2C]'
+                                          : 'bg-slate-50 border-[#E8E8EF] text-[#171725] hover:bg-[#FAF7FF]'
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between relative z-10 font-medium">
+                                        <span>{opt}</span>
+                                        <span className="font-bold">{optVotes.length} ({pct}%)</span>
+                                      </div>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              <div className="text-[10px] opacity-75">
+                                {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'} {poll.anon ? '• Anonymous' : ''}
+                              </div>
+                            </div>
+                          );
+                        })() : msg.content && (
                           <p className="break-words">
                             {msg.content.split(/(https?:\/\/[^\s]+|@[A-Za-z0-9_.-]+(?:\s[A-Za-z0-9_.-]+)?)/g).map((part, idx) =>
                               /^https?:\/\/[^\s]+$/.test(part) ? (
@@ -1274,6 +1347,7 @@ export default function ChatView() {
                       </div>
                     )}
                   </div>
+                  </div>
                 );
               })
             )}
@@ -1399,6 +1473,14 @@ export default function ChatView() {
 
                 <button
                   type="button"
+                  onClick={() => setShowPollModal(true)}
+                  className="p-2.5 text-slate-400 hover:text-[#873CE8] hover:bg-[#F3EAFF] rounded-xl transition"
+                  title="Create Poll"
+                >
+                  <BarChart2 className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
                   onClick={() => setShowEmojiPicker(!showEmojiPicker)}
                   className="p-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
                   title="Emoji"
@@ -1417,9 +1499,35 @@ export default function ChatView() {
                         return !mentionQuery || name.includes(mentionQuery.toLowerCase()) || role.includes(mentionQuery.toLowerCase());
                       })
                       .slice(0, 6);
-                    if (candidates.length === 0) return null;
+                    const showAllOption =
+                      activeConv?.type === 'GROUP' &&
+                      (!mentionQuery || 'all'.includes(mentionQuery.toLowerCase()));
+                    if (!showAllOption && candidates.length === 0) return null;
                     return (
                       <div className="absolute bottom-full left-0 mb-2 w-72 bg-white dark:bg-[#1A1835] rounded-2xl shadow-xl border border-slate-200 dark:border-[#262447] py-1.5 z-40 max-h-56 overflow-y-auto">
+                        {showAllOption && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const replaced = inputText.replace(/@([^\s@]*)$/, '@all ');
+                              setInputText(replaced);
+                              const allIds = (activeConv?.members || [])
+                                .map((m) => m.userId || m.user?.id)
+                                .filter((uid) => uid && uid !== user?.id);
+                              setMentionedUserIds((prev) => Array.from(new Set([...prev, ...allIds])));
+                              setMentionQuery(null);
+                            }}
+                            className="w-full px-3 py-2 flex items-center gap-2.5 text-left text-xs hover:bg-[#F3EAFF] dark:hover:bg-purple-900/40 transition border-b border-slate-100 dark:border-[#262447]"
+                          >
+                            <div className="w-7 h-7 rounded-full bg-[#873CE8] text-white font-bold flex items-center justify-center text-[10px] shrink-0">
+                              @
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="font-bold text-[#873CE8] truncate">@all</div>
+                              <div className="text-[10px] text-[#737487] truncate">Mention all group members</div>
+                            </div>
+                          </button>
+                        )}
                         {candidates.map((u, idx) => {
                           const uid = u.id || u.userId;
                           const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || 'Member';
@@ -1960,6 +2068,96 @@ export default function ChatView() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      )}
+      {showPollModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-[#E8E8EF] p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#F0EDF5] pb-3">
+              <h3 className="text-sm font-bold text-[#171725]">Create Poll</h3>
+              <button type="button" onClick={() => setShowPollModal(false)} className="text-xs text-[#737487]">Close</button>
+            </div>
+            <input
+              type="text"
+              value={pollQuestion}
+              onChange={(e) => setPollQuestion(e.target.value)}
+              placeholder="Ask a question..."
+              className="w-full px-3 py-2 text-xs rounded-xl border border-[#E8E8EF] focus:outline-none focus:ring-2 focus:ring-[#873CE8]"
+            />
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {pollOptions.map((opt, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={opt}
+                    onChange={(e) => {
+                      const next = [...pollOptions];
+                      next[idx] = e.target.value;
+                      setPollOptions(next);
+                    }}
+                    placeholder={`Option ${idx + 1}`}
+                    className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-[#E8E8EF] focus:outline-none focus:ring-2 focus:ring-[#873CE8]"
+                  />
+                  {pollOptions.length > 2 && (
+                    <button
+                      type="button"
+                      onClick={() => setPollOptions((prev) => prev.filter((_, i) => i !== idx))}
+                      className="text-xs text-[#DC2626] px-1.5"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              ))}
+              {pollOptions.length < 8 && (
+                <button
+                  type="button"
+                  onClick={() => setPollOptions((prev) => [...prev, ''])}
+                  className="text-xs font-semibold text-[#873CE8] hover:underline"
+                >
+                  + Add Option
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-4 text-xs text-[#737487]">
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" checked={pollMulti} onChange={(e) => setPollMulti(e.target.checked)} />
+                <span>Multiple choice</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" checked={pollAnon} onChange={(e) => setPollAnon(e.target.checked)} />
+                <span>Anonymous</span>
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setShowPollModal(false)} className="px-3 py-2 text-xs font-semibold rounded-xl border border-[#E8E8EF] text-[#737487]">
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const cleanOpts = pollOptions.map((o) => o.trim()).filter(Boolean);
+                  if (!pollQuestion.trim() || cleanOpts.length < 2) return;
+                  const payload = JSON.stringify({
+                    question: pollQuestion.trim(),
+                    options: cleanOpts,
+                    multi: pollMulti,
+                    anon: pollAnon
+                  });
+                  await chatService.sendMessage(activeConvId, {
+                    content: `[POLL]${payload}`,
+                    type: 'TEXT'
+                  });
+                  setShowPollModal(false);
+                  setPollQuestion('');
+                  setPollOptions(['', '']);
+                }}
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#873CE8] hover:bg-[#6D28D9] text-white"
+              >
+                Create Poll
+              </button>
             </div>
           </div>
         </div>

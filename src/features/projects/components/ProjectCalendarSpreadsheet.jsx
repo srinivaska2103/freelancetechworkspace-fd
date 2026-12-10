@@ -67,6 +67,13 @@ export function ProjectCalendarSpreadsheet({
   const [editValue, setEditValue] = useState('');
   const [saveState, setSaveState] = useState('idle'); // 'idle' | 'saving' | 'saved' | 'error'
   const [localMeta, setLocalMeta] = useState({});
+  const [uploadRow, setUploadRow] = useState(null);
+  const [uploadFiles, setUploadFiles] = useState([]);
+  const [uploadDesc, setUploadDesc] = useState('');
+  const [isUploadingProof, setIsUploadingProof] = useState(false);
+  const [reviewRow, setReviewRow] = useState(null);
+  const [reviewIdx, setReviewIdx] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
 
   const canEditAll = ['CEO', 'ADMIN', 'PROJECT_MANAGER', 'TEAM_LEADER'].includes(
     (userRole || '').toUpperCase()
@@ -425,21 +432,25 @@ export function ProjectCalendarSpreadsheet({
       <div className="bg-white dark:bg-[#1A1835] rounded-2xl border border-slate-300 dark:border-[#262447] shadow-xs overflow-hidden">
         <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
           <table className="w-full border-collapse text-xs">
-            <thead className="sticky top-0 z-40">
-              <tr className="bg-[#1B365D] text-white font-bold text-[11px] uppercase tracking-wide">
-                <th className="sticky left-0 z-50 bg-[#1B365D] border border-slate-600/40 px-2.5 py-2.5 text-center w-11 min-w-[44px]">#</th>
-                <th className="sticky left-[44px] z-50 bg-[#1B365D] border border-slate-600/40 px-3 py-2.5 text-left min-w-[115px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.2)]">Date</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[100px]">Day</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-center min-w-[105px]">Activity Code</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[180px]">Project Name</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[220px]">Activity / Task</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[170px]">Output</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[155px]">Client Approval</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[155px]">Creative Approval</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[140px]">Task Status</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[115px]">Priority</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[165px]">Assigned Employee</th>
-                <th className="border border-slate-600/40 px-3 py-2.5 text-left min-w-[180px]">Remarks</th>
+            <thead className="sticky top-0 z-20">
+              <tr className="bg-gradient-to-r from-[#5B1FA6] to-[#873CE8] text-white font-bold text-[11px] uppercase tracking-wide">
+                <th className="sticky left-0 z-30 bg-[#5B1FA6] border border-[#742BD0]/40 px-2.5 py-2.5 text-center w-11 min-w-[44px]">#</th>
+                <th className="sticky left-[44px] z-30 bg-[#5B1FA6] border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[115px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.15)]">Date</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[100px]">Day</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-center min-w-[105px]">Activity Code</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[180px]">Project Name</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[220px]">Activity / Task</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[170px]">Output</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[155px]">Client Approval</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[155px]">Creative Approval</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[140px]">Task Status</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[115px]">Priority</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[165px]">Assigned Employee</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[160px]">Work Proof</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[140px]">Review Status</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[140px]">Reviewed By</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[120px]">Review Date</th>
+                <th className="border border-[#742BD0]/40 px-3 py-2.5 text-left min-w-[180px]">Remarks</th>
               </tr>
             </thead>
             <tbody>
@@ -456,10 +467,10 @@ export function ProjectCalendarSpreadsheet({
                     key={row.rowKey}
                     className={`${idx % 2 === 0 ? 'bg-white dark:bg-[#1A1835]' : 'bg-slate-50/70 dark:bg-[#16142e]'} hover:bg-purple-50/40`}
                   >
-                    <td className="sticky left-0 z-20 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-[#262447] px-2 py-2 text-center font-mono text-[11px] text-slate-500 w-11 min-w-[44px]">
+                    <td className="sticky left-0 z-10 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-[#262447] px-2 py-2 text-center font-mono text-[11px] text-slate-500 w-11 min-w-[44px]">
                       {idx + 1}
                     </td>
-                    <td className="sticky left-[44px] z-20 bg-white dark:bg-[#1A1835] border border-slate-200 dark:border-[#262447] px-3 py-2 font-mono font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">
+                    <td className="sticky left-[44px] z-10 bg-white dark:bg-[#1A1835] border border-slate-200 dark:border-[#262447] px-3 py-2 font-mono font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">
                       {row.displayDate}
                     </td>
                     <td className="border border-slate-200 dark:border-[#262447] px-3 py-2 text-slate-600 dark:text-slate-300 whitespace-nowrap">
@@ -673,6 +684,69 @@ export function ProjectCalendarSpreadsheet({
                       )}
                     </td>
 
+                    {/* Work Proof */}
+                    <td className="border border-slate-200 dark:border-[#262447] px-2 py-1.5 whitespace-nowrap">
+                      {t ? (
+                        <div className="flex items-center gap-1.5">
+                          {(meta.proofs || []).length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReviewRow(row);
+                                setReviewIdx(0);
+                                setReviewComment('');
+                              }}
+                              className="px-2 py-1 rounded-lg bg-[#F0E5FF] text-[#702BC5] text-[11px] font-semibold hover:bg-[#E5D2FF] transition cursor-pointer"
+                            >
+                              View ({(meta.proofs || []).length})
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setUploadRow(row);
+                              setUploadFiles([]);
+                              setUploadDesc('');
+                            }}
+                            className="px-2 py-1 rounded-lg border border-[#E9E5EF] bg-white hover:bg-[#F5F3FA] text-[#211B2C] text-[11px] font-semibold transition cursor-pointer"
+                          >
+                            Upload
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-slate-300 text-[11px] px-1">—</span>
+                      )}
+                    </td>
+
+                    {/* Review Status */}
+                    <td className="border border-slate-200 dark:border-[#262447] px-2 py-1.5 whitespace-nowrap">
+                      {t ? (
+                        <span
+                          className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                            meta.reviewStatus === 'Approved'
+                              ? 'bg-[#ECFDF5] text-[#16A085] border-[#A7F3D0]'
+                              : meta.reviewStatus === 'Revision Required'
+                              ? 'bg-[#FFF1F2] text-[#E05252] border-[#FECDD3]'
+                              : 'bg-[#FEF6E7] text-[#E9A23B] border-[#FDE68A]'
+                          }`}
+                        >
+                          {meta.reviewStatus || ((meta.proofs || []).length > 0 ? 'Pending Review' : 'No Proof')}
+                        </span>
+                      ) : (
+                        <span className="text-slate-300 text-[11px] px-1">—</span>
+                      )}
+                    </td>
+
+                    {/* Reviewed By */}
+                    <td className="border border-slate-200 dark:border-[#262447] px-3 py-1.5 text-xs text-slate-700 whitespace-nowrap">
+                      {meta.reviewedBy || '—'}
+                    </td>
+
+                    {/* Review Date */}
+                    <td className="border border-slate-200 dark:border-[#262447] px-3 py-1.5 text-xs text-slate-500 whitespace-nowrap font-mono">
+                      {meta.reviewDate || '—'}
+                    </td>
+
                     {/* Remarks */}
                     <td
                       onClick={() => {
@@ -717,6 +791,225 @@ export function ProjectCalendarSpreadsheet({
           </table>
         </div>
       </div>
+      {/* Upload Work Proof Modal */}
+      {uploadRow && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-[#E9E5EF] p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#F0EDF5] pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-[#211B2C]">Upload Work Proof</h3>
+                <p className="text-[11px] text-[#777281]">{uploadRow.task?.title}</p>
+              </div>
+              <button type="button" onClick={() => setUploadRow(null)} className="text-xs text-[#777281] hover:text-[#211B2C]">
+                Close
+              </button>
+            </div>
+            <label className="block border-2 border-dashed border-[#E9E5EF] hover:border-[#873CE8] rounded-xl p-5 text-center cursor-pointer bg-[#F8F7FC] transition">
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+                className="hidden"
+                onChange={(e) => setUploadFiles(Array.from(e.target.files || []))}
+              />
+              <p className="text-xs font-semibold text-[#211B2C]">Click to browse or drop images/videos</p>
+              <p className="text-[10px] text-[#777281] mt-1">JPG, PNG, WEBP, MP4, WEBM</p>
+            </label>
+            {uploadFiles.length > 0 && (
+              <div className="space-y-1.5 max-h-32 overflow-y-auto text-xs">
+                {uploadFiles.map((f, i) => (
+                  <div key={i} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F5F3FA]">
+                    <span className="truncate font-medium text-[#211B2C]">{f.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => setUploadFiles((prev) => prev.filter((_, idx) => idx !== i))}
+                      className="text-[11px] text-[#E05252] ml-2"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <textarea
+              value={uploadDesc}
+              onChange={(e) => setUploadDesc(e.target.value)}
+              placeholder="Optional description of completed work..."
+              rows={2}
+              className="w-full px-3 py-2 text-xs rounded-xl border border-[#E9E5EF] focus:outline-none focus:ring-2 focus:ring-[#873CE8]"
+            />
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setUploadRow(null)} className="px-3 py-2 text-xs font-semibold rounded-xl border border-[#E9E5EF] text-[#777281]">
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isUploadingProof || uploadFiles.length === 0}
+                onClick={async () => {
+                  setIsUploadingProof(true);
+                  try {
+                    const uploaded = [];
+                    for (const file of uploadFiles) {
+                      const fd = new FormData();
+                      fd.append('file', file);
+                      const res = await axios.post('/chat/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+                      const d = res.data?.data || res.data;
+                      if (d?.storagePath) {
+                        uploaded.push({
+                          url: d.storagePath,
+                          name: file.name,
+                          mimeType: file.type,
+                          uploadedAt: new Date().toLocaleString()
+                        });
+                      }
+                    }
+                    const existing = localMeta[uploadRow.rowKey]?.proofs || [];
+                    persistMeta(uploadRow.rowKey, {
+                      proofs: [...existing, ...uploaded],
+                      proofDesc: uploadDesc,
+                      reviewStatus: 'Pending Review'
+                    });
+                    toast.success('Work proof uploaded for review');
+                    setUploadRow(null);
+                  } catch (err) {
+                    toast.error(err?.response?.data?.message || 'Upload failed');
+                  } finally {
+                    setIsUploadingProof(false);
+                  }
+                }}
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#873CE8] hover:bg-[#742BD0] text-white disabled:opacity-50"
+              >
+                {isUploadingProof ? 'Uploading...' : 'Submit for Review'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Work Proof Viewer & Review Modal */}
+      {reviewRow && (() => {
+        const meta = localMeta[reviewRow.rowKey] || {};
+        const proofs = meta.proofs || [];
+        const current = proofs[reviewIdx] || proofs[0];
+        const baseApi = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1').replace('/api/v1', '');
+        const fileSrc = current?.url?.startsWith('http') ? current.url : `${baseApi}${current?.url || ''}`;
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-white w-full max-w-2xl rounded-2xl shadow-xl border border-[#E9E5EF] p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-[#F0EDF5] pb-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[#211B2C]">Project Activity Review</h3>
+                  <p className="text-[11px] text-[#777281]">{reviewRow.task?.title}</p>
+                </div>
+                <button type="button" onClick={() => setReviewRow(null)} className="text-xs text-[#777281] hover:text-[#211B2C]">
+                  Close
+                </button>
+              </div>
+              {current && (
+                <div className="bg-[#F8F7FC] rounded-xl p-3 flex flex-col items-center gap-2">
+                  {current.mimeType?.startsWith('video/') ? (
+                    <video src={fileSrc} controls className="max-h-72 rounded-lg w-full" />
+                  ) : (
+                    <img src={fileSrc} alt={current.name} className="max-h-72 rounded-lg object-contain" />
+                  )}
+                  <div className="flex items-center justify-between w-full text-[11px] text-[#777281]">
+                    <span>{current.name}</span>
+                    <div className="flex items-center gap-2">
+                      {proofs.length > 1 && (
+                        <>
+                          <button type="button" onClick={() => setReviewIdx((i) => Math.max(0, i - 1))} className="px-2 py-0.5 rounded border border-[#E9E5EF] hover:bg-white">Prev</button>
+                          <button type="button" onClick={() => setReviewIdx((i) => Math.min(proofs.length - 1, i + 1))} className="px-2 py-0.5 rounded border border-[#E9E5EF] hover:bg-white">Next</button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReviewRow(null);
+                          setUploadRow(reviewRow);
+                          setUploadFiles([]);
+                          setUploadDesc(meta.proofDesc || '');
+                        }}
+                        className="px-2 py-0.5 rounded border border-[#E9E5EF] bg-white text-[#211B2C] hover:bg-[#F5F3FA] font-medium"
+                      >
+                        Edit / Add
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const remaining = proofs.filter((_, idx) => idx !== reviewIdx);
+                          persistMeta(reviewRow.rowKey, {
+                            proofs: remaining,
+                            reviewStatus: remaining.length === 0 ? 'No Proof' : meta.reviewStatus
+                          });
+                          toast.success('Proof deleted');
+                          if (remaining.length === 0) {
+                            setReviewRow(null);
+                          } else {
+                            setReviewIdx(0);
+                          }
+                        }}
+                        className="px-2 py-0.5 rounded border border-[#FECDD3] bg-[#FFF1F2] text-[#E05252] hover:bg-rose-100 font-medium"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {meta.proofDesc && <p className="text-xs text-[#211B2C] bg-[#F5F3FA] p-3 rounded-xl">{meta.proofDesc}</p>}
+              {canEditAll && (
+                <div className="space-y-3 pt-2 border-t border-[#F0EDF5]">
+                  <textarea
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    placeholder="Add reviewer feedback or revision reason..."
+                    rows={2}
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#E9E5EF] focus:outline-none focus:ring-2 focus:ring-[#873CE8]"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!reviewComment.trim()) {
+                          toast.error('Please enter a revision reason.');
+                          return;
+                        }
+                        persistMeta(reviewRow.rowKey, {
+                          reviewStatus: 'Revision Required',
+                          reviewedBy: userRole,
+                          reviewDate: new Date().toLocaleDateString(),
+                          reviewComment
+                        });
+                        toast.success('Revision requested');
+                        setReviewRow(null);
+                      }}
+                      className="px-3 py-2 text-xs font-semibold rounded-xl bg-[#E05252] text-white"
+                    >
+                      Request Revision
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        persistMeta(reviewRow.rowKey, {
+                          reviewStatus: 'Approved',
+                          reviewedBy: userRole,
+                          reviewDate: new Date().toLocaleDateString(),
+                          reviewComment
+                        });
+                        toast.success('Work proof approved');
+                        setReviewRow(null);
+                      }}
+                      className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#16A085] text-white"
+                    >
+                      Approve
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

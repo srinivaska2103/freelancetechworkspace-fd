@@ -208,22 +208,22 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex items-center justify-center p-4 sm:p-6 selection:bg-[#6A00F4] selection:text-white">
-      <div className="w-full max-w-lg mx-auto">
+    <div className="min-h-screen bg-[#F8F7FC] flex items-center justify-center p-4 sm:p-6 selection:bg-[#873CE8] selection:text-white">
+      <div className="w-full max-w-md mx-auto">
         
         {/* Clean, Modern Elevated Form Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_20px_50px_rgba(15,23,42,0.08)] p-8 sm:p-10 transition-all">
+        <div className="bg-white rounded-2xl border border-[#E9E5EF] shadow-xs p-7 sm:p-9 transition-all">
           
           {step === 'REGISTRATION' ? (
             <div>
               {/* Header */}
-              <div className="text-center mb-7">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-[#6A00F4] text-[11px] font-bold uppercase tracking-wider mb-3">
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F0E5FF] text-[#873CE8] text-[11px] font-semibold uppercase tracking-wider mb-3">
                   <Building2 className="w-3.5 h-3.5" />
                   New Company Registration
                 </div>
-                <h1 className="text-2xl font-black text-slate-900 tracking-tight">Create Company Account</h1>
-                <p className="text-xs text-slate-500 mt-1.5">
+                <h1 className="text-xl font-bold text-[#211B2C] tracking-tight">Create Company Account</h1>
+                <p className="text-xs text-[#777281] mt-1">
                   Enter your organization details. The CEO role will be assigned automatically.
                 </p>
               </div>
@@ -253,7 +253,7 @@ export default function SignupPage() {
                       placeholder="e.g. Acme Technologies Inc."
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-slate-900 text-xs font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]/20 focus:border-[#6A00F4] transition-all bg-slate-50/50"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E9E5EF] text-[#211B2C] text-xs font-medium placeholder:text-[#9B96A5] focus:outline-none focus:ring-2 focus:ring-[#873CE8]/15 focus:border-[#873CE8] transition-all bg-[#F8F7FC] focus:bg-white"
                     />
                   </div>
                 </div>
@@ -273,7 +273,7 @@ export default function SignupPage() {
                       placeholder="e.g. Alex Morgan"
                       value={ceoName}
                       onChange={(e) => setCeoName(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-slate-900 text-xs font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]/20 focus:border-[#6A00F4] transition-all bg-slate-50/50"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E9E5EF] text-[#211B2C] text-xs font-medium placeholder:text-[#9B96A5] focus:outline-none focus:ring-2 focus:ring-[#873CE8]/15 focus:border-[#873CE8] transition-all bg-[#F8F7FC] focus:bg-white"
                     />
                   </div>
                 </div>
@@ -293,7 +293,7 @@ export default function SignupPage() {
                       placeholder="e.g. alex@acme.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-slate-900 text-xs font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6A00F4]/20 focus:border-[#6A00F4] transition-all bg-slate-50/50"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E9E5EF] text-[#211B2C] text-xs font-medium placeholder:text-[#9B96A5] focus:outline-none focus:ring-2 focus:ring-[#873CE8]/15 focus:border-[#873CE8] transition-all bg-[#F8F7FC] focus:bg-white"
                     />
                   </div>
                   <p className="text-[11px] text-slate-400 mt-1.5">

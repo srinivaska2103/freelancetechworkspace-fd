@@ -95,13 +95,13 @@ export default function CrmOverviewPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E8E8EF]">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            CRM &amp; Client Pipeline Overview
+          <h1 className="text-xl font-bold tracking-tight text-[#171725]">
+            CRM Dashboard
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Enterprise customer relationship management, sales funnel analytics, and client lifecycle tracking.
+          <p className="text-xs text-[#737487] mt-0.5">
+            Manage your leads, clients and sales activities.
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export default function CrmOverviewPage() {
           <button
             onClick={handleRefresh}
             disabled={isLoading}
-            className="flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 shadow-2xs transition"
+            className="flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-xl border border-[#E8E8EF] bg-white text-[#171725] hover:bg-[#F7F7FB] shadow-2xs transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -117,14 +117,14 @@ export default function CrmOverviewPage() {
 
           <Link
             href="/crm/leads"
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#6A00F4] text-white hover:bg-[#5400C7] shadow-sm transition"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#873CE8] text-white hover:bg-[#742BD0] shadow-2xs transition"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Lead</span>
           </Link>
           <Link
             href="/crm/clients"
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#6A00F4] text-white hover:bg-[#5400C7] shadow-sm transition"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#873CE8] text-white hover:bg-[#742BD0] shadow-2xs transition"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Client</span>

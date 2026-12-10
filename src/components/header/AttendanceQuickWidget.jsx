@@ -161,7 +161,7 @@ export function AttendanceQuickWidget() {
     <button
       onClick={() => handleAction('CHECK_IN')}
       disabled={isSubmitting}
-      className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs shadow-emerald-600/20 transition cursor-pointer"
+      className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-[#873CE8] hover:bg-[#742BD0] text-white shadow-2xs transition cursor-pointer"
     >
       <LogIn className="w-3.5 h-3.5" />
       <span>{isSubmitting ? 'Checking In...' : 'Check In'}</span>

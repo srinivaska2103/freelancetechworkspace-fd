@@ -237,7 +237,7 @@ export default function AttendancePage() {
                 className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl shadow-xs transition ${
                   isCheckedIn || isShiftComplete
                     ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700 cursor-not-allowed'
-                    : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20 cursor-pointer'
+                    : 'bg-[#873CE8] hover:bg-[#742BD0] text-white cursor-pointer'
                 }`}
               >
                 <LogIn className="w-3.5 h-3.5" />
@@ -310,6 +310,47 @@ export default function AttendancePage() {
             </div>
           )}
       </div>
+
+      {/* Working Hours Summary Cards */}
+      {!isExecutive && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="bg-white border border-[#E9E5EF] rounded-2xl p-4 shadow-2xs">
+            <span className="text-[11px] font-medium text-[#777281] block">Check In Time</span>
+            <span className="text-lg font-bold text-[#211B2C] mt-1 block font-mono">
+              {myTodayRecord?.checkIn
+                ? new Date(myTodayRecord.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                : '--:--'}
+            </span>
+          </div>
+          <div className="bg-white border border-[#E9E5EF] rounded-2xl p-4 shadow-2xs">
+            <span className="text-[11px] font-medium text-[#777281] block">Check Out Time</span>
+            <span className="text-lg font-bold text-[#211B2C] mt-1 block font-mono">
+              {myTodayRecord?.checkOut
+                ? new Date(myTodayRecord.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                : '--:--'}
+            </span>
+          </div>
+          <div className="bg-white border border-[#E9E5EF] rounded-2xl p-4 shadow-2xs">
+            <span className="text-[11px] font-medium text-[#777281] block">Total Break &amp; Lunch</span>
+            <span className="text-lg font-bold text-[#873CE8] mt-1 block">
+              {(myTodayRecord?.totalBreakMinutes || 0) + (myTodayRecord?.totalLunchMinutes || 0)} mins
+            </span>
+          </div>
+          <div className="bg-white border border-[#E9E5EF] rounded-2xl p-4 shadow-2xs">
+            <span className="text-[11px] font-medium text-[#777281] block">Net Working Hours</span>
+            <span className="text-lg font-bold text-[#16A085] mt-1 block">
+              {myTodayRecord?.totalHours != null
+                ? (() => {
+                    const totalMins = Math.round(Number(myTodayRecord.totalHours) * 60);
+                    const hrs = Math.floor(totalMins / 60);
+                    const mins = totalMins % 60;
+                    return `${hrs}h ${mins}m`;
+                  })()
+                : '--'}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Date Filter Bar */}
       <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">

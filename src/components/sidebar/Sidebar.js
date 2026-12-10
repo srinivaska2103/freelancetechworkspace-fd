@@ -37,8 +37,69 @@ import {
   Share2,
   Copy,
   Check,
-  MessageSquare
+  MessageSquare,
+  LogOut,
+  X
 } from 'lucide-react';
+
+const ROLE_THEME_CONFIG = {
+  [ROLES.CEO]: {
+    primary: '#873CE8',
+    primaryLight: '#702BC5',
+    activeBg: '#F0E5FF',
+    hoverBg: '#F7F2FF',
+    text: '#383342',
+    muted: '#8792A4'
+  },
+  [ROLES.ADMIN]: {
+    primary: '#2563EB',
+    primaryLight: '#1D4ED8',
+    activeBg: '#EFF6FF',
+    hoverBg: '#F8FAFC',
+    text: '#383342',
+    muted: '#8792A4'
+  },
+  [ROLES.HR_MANAGER]: {
+    primary: '#DB2777',
+    primaryLight: '#BE185D',
+    activeBg: '#FDF2F8',
+    hoverBg: '#FFF5F9',
+    text: '#383342',
+    muted: '#8792A4'
+  },
+  [ROLES.PROJECT_MANAGER]: {
+    primary: '#4F46E5',
+    primaryLight: '#4338CA',
+    activeBg: '#EEF2FF',
+    hoverBg: '#F5F7FF',
+    text: '#383342',
+    muted: '#8792A4'
+  },
+  [ROLES.TEAM_LEADER]: {
+    primary: '#4F46E5',
+    primaryLight: '#4338CA',
+    activeBg: '#EEF2FF',
+    hoverBg: '#F5F7FF',
+    text: '#383342',
+    muted: '#8792A4'
+  },
+  [ROLES.FINANCE_MANAGER]: {
+    primary: '#873CE8',
+    primaryLight: '#702BC5',
+    activeBg: '#F0E5FF',
+    hoverBg: '#F7F2FF',
+    text: '#383342',
+    muted: '#8792A4'
+  },
+  [ROLES.EMPLOYEE]: {
+    primary: '#0D9488',
+    primaryLight: '#0F766E',
+    activeBg: '#F0FDFA',
+    hoverBg: '#F5FFFD',
+    text: '#383342',
+    muted: '#8792A4'
+  }
+};
 
 // 1. CEO EXECUTIVE SUITE NAVIGATION (Parent & Child Categorized Navigation)
 const CEO_ALL_TABS_NAV_TREE = [
@@ -251,6 +312,7 @@ const TL_NAV_TREE = [
     items: [
       { label: 'Tasks', href: '/team-leader/tasks', icon: Target },
       { label: 'Projects', href: '/team-leader/projects', icon: FolderKanban },
+      { label: 'Project Calendar', href: '/team-leader/projects/calendar', icon: CalendarDays },
       { label: 'Employee Availability', href: '/team-leader/availability', icon: UserCheck },
       { label: 'Attendance', href: '/team-leader/attendance', icon: Clock },
       { label: 'Leave Requests', href: '/team-leader/leave', icon: CalendarDays },
@@ -275,6 +337,7 @@ const EMPLOYEE_NAV_TREE = [
       { label: 'Work Schedules', href: '/employee/work-schedules', icon: Clock },
       { label: 'My Tasks', href: '/employee/tasks', icon: Target },
       { label: 'My Projects', href: '/employee/projects', icon: FolderKanban },
+      { label: 'Project Calendar', href: '/employee/projects/calendar', icon: CalendarDays },
       { label: 'Timesheets', href: '/employee/timesheets', icon: Clock },
       { label: 'Payments', href: '/employee/payments', icon: Wallet },
       { label: 'Expense Claims', href: '/employee/claims', icon: ReceiptText },
@@ -326,6 +389,7 @@ export function Sidebar() {
   const { company, fetchCompany } = useCompanyStore();
   const [copiedLink, setCopiedLink] = useState(false);
   const [expandedParents, setExpandedParents] = useState({});
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   useEffect(() => {
     fetchCompany();
@@ -429,6 +493,28 @@ export function Sidebar() {
     ? (company.logoUrl.startsWith('http') ? company.logoUrl : `${apiBase}${company.logoUrl}`)
     : '/freelance-logo.png';
 
+  const theme = ROLE_THEME_CONFIG[ROLES.CEO];
+  const sidebarCssVars = {
+    '--sidebar-primary': theme.primary,
+    '--sidebar-primary-light': theme.primaryLight,
+    '--sidebar-active-bg': theme.activeBg,
+    '--sidebar-hover-bg': theme.hoverBg,
+    '--sidebar-text': theme.text,
+    '--sidebar-muted': theme.muted
+  };
+
+  const accountSettingsHref = resolveItemHref(
+    isEmployeeRoute || userRole === ROLES.EMPLOYEE
+      ? '/employee/settings'
+      : isHrRoute || userRole === ROLES.HR_MANAGER
+      ? '/hr/settings'
+      : isPmRoute || userRole === ROLES.PROJECT_MANAGER
+      ? '/project-manager/settings'
+      : isAdminRoute || userRole === ROLES.ADMIN
+      ? '/admin/settings'
+      : '/ceo/settings'
+  );
+
   return (
     <>
       {/* Mobile Backdrop */}
@@ -439,18 +525,19 @@ export function Sidebar() {
         />
       )}
 
-      {/* Main Sidebar Shell: Deep Navy #101025 */}
+      {/* Main Floating Sidebar Shell */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-[#101025] border-r border-[#1E1B4B] transition-all duration-300 ease-in-out ${
+        style={sidebarCssVars}
+        className={`fixed top-[18px] bottom-[18px] left-[18px] z-50 flex flex-col bg-white border border-[#E9E5EF] rounded-[20px] shadow-[0_8px_30px_rgba(33,27,44,0.06)] transition-all duration-300 ease-in-out ${
           sidebarCollapsed ? 'w-20' : 'w-64'
         } ${
-          mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          mobileSidebarOpen ? 'translate-x-0' : '-translate-x-[calc(100%+24px)] lg:translate-x-0'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-[#1E1B4B]">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-[#E9E5EF] shrink-0">
           <Link href={defaultDashboard} className="flex items-center gap-3 overflow-hidden">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-white/5 border border-white/10 p-1 relative">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-[#F8F7FC] border border-[#E9E5EF] p-1 relative">
               <Image
                 src={effectiveLogoUrl}
                 alt="Company Logo"
@@ -462,10 +549,13 @@ export function Sidebar() {
             </div>
             {!sidebarCollapsed && (
               <div className="flex flex-col truncate">
-                <span className="font-extrabold text-sm tracking-tight text-white leading-none">
-                  {companyBrand.main} <span className="text-[#6A00F4]">{companyBrand.highlight}</span>
+                <span className="font-extrabold text-sm tracking-tight text-[#211B2C] leading-none">
+                  {companyBrand.main} <span style={{ color: 'var(--sidebar-primary)' }}>{companyBrand.highlight}</span>
                 </span>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-purple-300 mt-1">
+                <span
+                  className="text-[10px] uppercase font-bold tracking-wider mt-1"
+                  style={{ color: 'var(--sidebar-primary)' }}
+                >
                   {portalTitle}
                 </span>
               </div>
@@ -474,17 +564,30 @@ export function Sidebar() {
 
           <button
             onClick={toggleSidebar}
-            className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#21163B] transition"
+            className="hidden lg:flex p-1.5 rounded-lg text-[var(--sidebar-muted)] hover:text-[var(--sidebar-primary)] hover:bg-[var(--sidebar-hover-bg)] transition cursor-pointer"
             title={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
           >
             {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
+
+          <button
+            onClick={() => setMobileSidebarOpen(false)}
+            className="lg:hidden p-1.5 rounded-lg text-[var(--sidebar-muted)] hover:text-[var(--sidebar-primary)] hover:bg-[var(--sidebar-hover-bg)] transition cursor-pointer"
+            title="Close Menu"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Navigation Groups */}
-        <div className="flex-1 overflow-y-auto sidebar-scroll py-4 px-3 space-y-1">
+        <div className="flex-1 overflow-y-auto sidebar-scroll py-3 px-3 space-y-3">
           {navTree.map((section, idx) => (
             <div key={idx} className="space-y-1">
+              {!sidebarCollapsed && section.group && (
+                <div className="px-3 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--sidebar-muted)]">
+                  {section.group}
+                </div>
+              )}
               {section.items.map((item) => {
                 const IconComponent = item.icon;
 
@@ -501,20 +604,26 @@ export function Sidebar() {
                         type="button"
                         onClick={() => toggleParent(item.label)}
                         title={sidebarCollapsed ? item.label : undefined}
-                        className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                        className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-[10px] text-[13px] font-medium transition-all duration-200 cursor-pointer ${
                           isAnyChildActive
-                            ? 'text-white bg-[#1A163B] font-semibold'
-                            : 'text-slate-300 hover:text-white hover:bg-[#21163B]'
+                            ? 'bg-[var(--sidebar-active-bg)] text-[var(--sidebar-primary-light)] font-semibold'
+                            : 'text-[var(--sidebar-text)] hover:text-[var(--sidebar-primary)] hover:bg-[var(--sidebar-hover-bg)]'
                         }`}
                       >
                         <div className="flex items-center gap-3 truncate">
-                          <IconComponent className={`w-4 h-4 shrink-0 ${isAnyChildActive ? 'text-[#A855F7]' : 'text-slate-400'}`} />
+                          <IconComponent
+                            className={`w-4 h-4 shrink-0 ${
+                              isAnyChildActive ? 'text-[var(--sidebar-primary)]' : 'text-[var(--sidebar-muted)]'
+                            }`}
+                          />
                           {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                         </div>
                         {!sidebarCollapsed && (
                           <ChevronDown
-                            className={`w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform duration-200 ${
-                              isExpanded ? 'rotate-180 text-white' : ''
+                            className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                              isExpanded
+                                ? 'rotate-180 text-[var(--sidebar-primary)]'
+                                : 'text-[var(--sidebar-muted)]'
                             }`}
                           />
                         )}
@@ -522,7 +631,7 @@ export function Sidebar() {
 
                       {/* Child Submenu */}
                       {!sidebarCollapsed && isExpanded && (
-                        <div className="pl-4 pr-1 py-1 space-y-1 border-l-2 border-[#2E285C] ml-4 transition-all">
+                        <div className="pl-3.5 pr-1 py-0.5 space-y-0.5 border-l border-[#E9E5EF] ml-4 transition-all">
                           {item.children.map((child) => {
                             const ChildIcon = child.icon;
                             const childHref = resolveItemHref(child.href);
@@ -533,13 +642,17 @@ export function Sidebar() {
                                 key={child.href}
                                 href={childHref}
                                 onClick={() => setMobileSidebarOpen(false)}
-                                className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                                className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-[8px] text-xs font-medium transition-all duration-200 ${
                                   isChildActive
-                                    ? 'bg-[#6A00F4] text-white shadow-xs font-semibold'
-                                    : 'text-slate-400 hover:text-white hover:bg-[#21163B]'
+                                    ? 'bg-[var(--sidebar-active-bg)] text-[var(--sidebar-primary-light)] font-semibold'
+                                    : 'text-[var(--sidebar-text)] hover:text-[var(--sidebar-primary)] hover:bg-[var(--sidebar-hover-bg)]'
                                 }`}
                               >
-                                <ChildIcon className={`w-3.5 h-3.5 shrink-0 ${isChildActive ? 'text-white' : 'text-slate-400'}`} />
+                                <ChildIcon
+                                  className={`w-3.5 h-3.5 shrink-0 ${
+                                    isChildActive ? 'text-[var(--sidebar-primary)]' : 'text-[var(--sidebar-muted)]'
+                                  }`}
+                                />
                                 <span className="truncate">{child.label}</span>
                               </Link>
                             );
@@ -560,13 +673,17 @@ export function Sidebar() {
                     href={targetHref}
                     onClick={() => setMobileSidebarOpen(false)}
                     title={sidebarCollapsed ? item.label : undefined}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all ${
+                    className={`flex items-center gap-3 px-3 py-2 rounded-[10px] text-[13px] font-medium transition-all duration-200 ${
                       isActive
-                        ? 'bg-[#6A00F4] text-white shadow-xs font-semibold'
-                        : 'text-slate-300 hover:text-white hover:bg-[#21163B]'
+                        ? 'bg-[var(--sidebar-active-bg)] text-[var(--sidebar-primary-light)] font-semibold'
+                        : 'text-[var(--sidebar-text)] hover:text-[var(--sidebar-primary)] hover:bg-[var(--sidebar-hover-bg)]'
                     }`}
                   >
-                    <IconComponent className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                    <IconComponent
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? 'text-[var(--sidebar-primary)]' : 'text-[var(--sidebar-muted)]'
+                      }`}
+                    />
                     {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                   </Link>
                 );
@@ -575,34 +692,64 @@ export function Sidebar() {
           ))}
         </div>
 
-        {/* Footer User Info Profile & Logout */}
-        <div className="p-3 border-t border-[#1E1B4B]">
-          <div className="flex items-center justify-between p-2 rounded-xl bg-[#14132B] border border-[#1E1B4B]">
+        {/* Footer User Info Profile & Dropdown */}
+        <div className="p-3 border-t border-[#E9E5EF] bg-white rounded-b-[20px] relative shrink-0">
+          {profileMenuOpen && !sidebarCollapsed && (
+            <div className="absolute bottom-full left-3 right-3 mb-2 bg-white rounded-xl border border-[#E9E5EF] shadow-lg p-1.5 z-50 space-y-0.5">
+              <Link
+                href={accountSettingsHref}
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  setMobileSidebarOpen(false);
+                }}
+                className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#211B2C] hover:bg-[var(--sidebar-hover-bg)] hover:text-[var(--sidebar-primary)] transition"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>Account Settings</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  logout();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Logout</span>
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => (sidebarCollapsed ? logout() : setProfileMenuOpen((prev) => !prev))}
+            title={sidebarCollapsed ? 'Sign out of workspace' : 'Account options'}
+            className="w-full flex items-center justify-between p-2 rounded-xl bg-[#F8F7FC] border border-[#E9E5EF] hover:border-[var(--sidebar-primary)]/40 transition cursor-pointer"
+          >
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#6A00F4] to-[#D414A5] text-white flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-[var(--sidebar-active-bg)] text-[var(--sidebar-primary-light)] flex items-center justify-center font-bold text-xs shrink-0">
                 {user?.firstName ? user.firstName[0].toUpperCase() : 'U'}
               </div>
               {!sidebarCollapsed && (
                 <div className="truncate text-left">
-                  <div className="text-xs font-bold text-white truncate">
+                  <div className="text-xs font-semibold text-[#211B2C] truncate">
                     {user?.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Corporate User'}
                   </div>
-                  <div className="text-[10px] text-purple-300 truncate font-mono">
+                  <div className="text-[10px] text-[#777281] truncate">
                     {user?.email || 'authenticated'}
                   </div>
                 </div>
               )}
             </div>
             {!sidebarCollapsed && (
-              <button
-                onClick={logout}
-                title="Sign out of workspace"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/30 transition shrink-0 ml-1"
-              >
-                <ChevronRight className="w-4 h-4 rotate-180" />
-              </button>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-[#777281] shrink-0 transition-transform duration-200 ${
+                  profileMenuOpen ? 'rotate-180' : ''
+                }`}
+              />
             )}
-          </div>
+          </button>
         </div>
       </aside>
     </>

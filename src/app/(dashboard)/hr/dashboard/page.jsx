@@ -125,47 +125,47 @@ export default function HrDashboardPage() {
 
       {/* HR KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E9E5EF] rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Workforce</div>
-            <div className="text-2xl font-extrabold text-[#17172B] mt-1">{stats?.totalEmployees || 0}</div>
-            <div className="text-xs text-slate-500 mt-1">Enrolled personnel</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">Total Workforce</div>
+            <div className="text-2xl font-bold text-[#873CE8] mt-1">{stats?.totalEmployees || 0}</div>
+            <div className="text-xs text-[#777281] mt-1">Enrolled personnel</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-[#6A00F4] flex items-center justify-center">
-            <Users className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F0E5FF] text-[#873CE8] flex items-center justify-center shrink-0">
+            <Users className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E9E5EF] rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Active Staff</div>
-            <div className="text-2xl font-extrabold text-emerald-600 mt-1">{stats?.activeEmployees || 0}</div>
-            <div className="text-xs text-slate-500 mt-1">Operational status</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">Active Staff</div>
+            <div className="text-2xl font-bold text-[#873CE8] mt-1">{stats?.activeEmployees || 0}</div>
+            <div className="text-xs text-[#777281] mt-1">Operational status</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <UserCheck className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F0E5FF] text-[#873CE8] flex items-center justify-center shrink-0">
+            <UserCheck className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E9E5EF] rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">On Leave Today</div>
-            <div className="text-2xl font-extrabold text-[#FF9F0A] mt-1">{stats?.onLeave || 0}</div>
-            <div className="text-xs text-slate-500 mt-1">Approved absences</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">On Leave Today</div>
+            <div className="text-2xl font-bold text-[#873CE8] mt-1">{stats?.onLeave || 0}</div>
+            <div className="text-xs text-[#777281] mt-1">Approved absences</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#FF9F0A] flex items-center justify-center">
-            <CalendarDays className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F0E5FF] text-[#873CE8] flex items-center justify-center shrink-0">
+            <CalendarDays className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E9E5EF] rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Departments</div>
-            <div className="text-2xl font-extrabold text-[#17172B] mt-1">{stats?.departmentsCount || 0}</div>
-            <div className="text-xs text-slate-500 mt-1">Organizational units</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">Departments</div>
+            <div className="text-2xl font-bold text-[#873CE8] mt-1">{stats?.departmentsCount || 0}</div>
+            <div className="text-xs text-[#777281] mt-1">Organizational units</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-[#6A00F4] flex items-center justify-center">
-            <Building2 className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F0E5FF] text-[#873CE8] flex items-center justify-center shrink-0">
+            <Building2 className="w-5 h-5" />
           </div>
         </div>
       </div>

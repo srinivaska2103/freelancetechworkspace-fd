@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { StreakBadge } from '@/components/common/StreakBadge';
 import { LoadingSpinner } from '@/components/common/Feedback';
+import { KpiCard } from '@/components/common/KpiCard';
 import {
   Clock,
   CalendarDays,
@@ -156,20 +157,33 @@ export default function EmployeeDashboardPage() {
         <StreakBadge />
       </PageHeader>
 
-      {/* Attendance Check-in Banner */}
-      <div className="bg-gradient-to-r from-[#101025] to-[#21163B] text-white rounded-[16px] p-6 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* Attendance Check-in Card */}
+      <div className="bg-white border border-[#E9E5EF] rounded-2xl p-5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="text-xs uppercase font-bold tracking-wider text-purple-300">
-            Today's Attendance Status
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] uppercase font-bold tracking-wider text-[#873CE8]">
+              Today&apos;s Attendance Status
+            </span>
+            <span
+              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                isCheckedIn
+                  ? 'bg-[#ECFDF5] text-[#16A085] border-[#A7F3D0]'
+                  : checkOutTime
+                  ? 'bg-[#F0E5FF] text-[#702BC5] border-[#E9D5FF]'
+                  : 'bg-[#FEF6E7] text-[#E9A23B] border-[#FDE68A]'
+              }`}
+            >
+              {isCheckedIn ? 'Checked In' : checkOutTime ? 'Completed' : 'Not Checked In'}
+            </span>
           </div>
-          <h2 className="text-xl font-bold mt-1">
+          <h2 className="text-lg font-bold text-[#211B2C] mt-1">
             {isCheckedIn
               ? `Checked In at ${checkInTime}`
               : checkOutTime
               ? `Checked Out at ${checkOutTime}`
               : 'You have not checked in today.'}
           </h2>
-          <p className="text-xs text-slate-300 mt-0.5">
+          <p className="text-xs text-[#777281] mt-0.5">
             {isCheckedIn
               ? 'Your active working shift is currently being recorded.'
               : 'Record your arrival time to verify your daily shift.'}
@@ -178,12 +192,12 @@ export default function EmployeeDashboardPage() {
         <button
           onClick={handleToggleCheckIn}
           disabled={isSubmittingCheckIn || isAlreadyCompletedToday}
-          className={`px-5 py-2.5 rounded-[12px] font-bold text-sm transition shadow-sm ${
+          className={`px-5 py-2.5 rounded-xl font-semibold text-xs transition shadow-2xs ${
             isAlreadyCompletedToday
-              ? 'bg-slate-700 text-slate-400 cursor-not-allowed opacity-80'
+              ? 'bg-[#F5F3FA] text-[#9B96A5] border border-[#E9E5EF] cursor-not-allowed'
               : isCheckedIn
-              ? 'bg-rose-500 hover:bg-rose-600 text-white cursor-pointer'
-              : 'bg-[#6A00F4] hover:bg-[#5400C7] text-white cursor-pointer'
+              ? 'bg-[#E05252] hover:bg-rose-600 text-white cursor-pointer'
+              : 'bg-[#873CE8] hover:bg-[#742BD0] text-white cursor-pointer'
           }`}
         >
           {isSubmittingCheckIn
@@ -197,46 +211,31 @@ export default function EmployeeDashboardPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Working Days</span>
-            <Clock className="w-5 h-5 text-[#6A00F4]" />
-          </div>
-          <div className="text-2xl font-extrabold text-[#17172B] mt-2">
-            {totalWorkingDays} {totalWorkingDays === 1 ? 'Day' : 'Days'}
-          </div>
-          <div className="text-xs text-slate-500 mt-1">Recorded attendance days</div>
-        </div>
-
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Leave Balance</span>
-            <CalendarDays className="w-5 h-5 text-[#D414A5]" />
-          </div>
-          <div className="text-2xl font-extrabold text-[#17172B] mt-2">
-            {leaveBalance} {leaveBalance === 1 ? 'Day' : 'Days'}
-          </div>
-          <div className="text-xs text-slate-500 mt-1">Available leave balance</div>
-        </div>
-
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Tasks</span>
-            <Target className="w-5 h-5 text-[#FF4B35]" />
-          </div>
-          <div className="text-2xl font-extrabold text-amber-600 mt-2">{pendingTasksCount} Tasks</div>
-          <div className="text-xs text-slate-500 mt-1">Active deliverables</div>
-        </div>
-
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Completed Tasks</span>
-            <CheckCircle className="w-5 h-5 text-emerald-600" />
-          </div>
-          <div className="text-2xl font-extrabold text-emerald-600 mt-2">{completedTasksCount} Done</div>
-          <div className="text-xs text-slate-500 mt-1">Signed off successfully</div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <KpiCard
+          title="Total Working Days"
+          value={`${totalWorkingDays} ${totalWorkingDays === 1 ? 'Day' : 'Days'}`}
+          description="Recorded attendance days"
+          icon={Clock}
+        />
+        <KpiCard
+          title="Leave Balance"
+          value={`${leaveBalance} ${leaveBalance === 1 ? 'Day' : 'Days'}`}
+          description="Available leave balance"
+          icon={CalendarDays}
+        />
+        <KpiCard
+          title="Pending Tasks"
+          value={`${pendingTasksCount} Tasks`}
+          description="Active deliverables"
+          icon={Target}
+        />
+        <KpiCard
+          title="Completed Tasks"
+          value={`${completedTasksCount} Done`}
+          description="Signed off successfully"
+          icon={CheckCircle}
+        />
       </div>
 
       {/* Grid: Assigned Projects & Recent Notifications */}

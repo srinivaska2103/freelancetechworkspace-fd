@@ -54,7 +54,8 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-[#14132B]/95 backdrop-blur-md border-b border-[#E8E6F0] dark:border-[#262447] px-6 flex items-center justify-between">
+      <div className="sticky top-0 z-30 pt-[18px] px-4 sm:px-6 bg-[#F7F7FB]/90 dark:bg-[#0B0A1A]/90 backdrop-blur-sm">
+        <header className="h-16 rounded-[20px] bg-white/95 dark:bg-[#14132B]/95 backdrop-blur-md border border-[#E9E5EF] dark:border-[#262447] shadow-[0_4px_20px_rgba(33,27,44,0.04)] px-5 flex items-center justify-between">
         {/* Mobile Toggle & Search Trigger */}
         <div className="flex items-center gap-4 flex-1 max-w-lg">
           <button
@@ -134,6 +135,7 @@ export function Header() {
           </div>
         </div>
       </header>
+      </div>
 
       {/* Global Search Modal */}
       <GlobalSearchModal

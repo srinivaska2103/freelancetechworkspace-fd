@@ -136,46 +136,46 @@ export default function FinanceDashboardPage() {
             </div>
             <div className="text-xs text-slate-500 mt-1">Gross receipts</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-[#6A00F4] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-[#F3EAFF] text-[#873CE8] flex items-center justify-center">
             <CreditCard className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E8E8EF] rounded-2xl p-5 shadow-2xs flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Expenses</div>
-            <div className="text-2xl font-extrabold text-rose-600 mt-1">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#737487]">Total Expenses</div>
+            <div className="text-2xl font-extrabold text-[#873CE8] mt-1">
               {formatCurrency(stats?.totalExpenses || 0)}
             </div>
-            <div className="text-xs text-slate-500 mt-1">Operating disbursements</div>
+            <div className="text-xs text-[#737487] mt-1">Operating disbursements</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-[#F3EAFF] text-[#873CE8] flex items-center justify-center">
             <IndianRupee className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E8E8EF] rounded-2xl p-5 shadow-2xs flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Completed Refunds</div>
-            <div className="text-2xl font-extrabold text-amber-600 mt-1">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#737487]">Completed Refunds</div>
+            <div className="text-2xl font-extrabold text-[#873CE8] mt-1">
               {formatCurrency(stats?.totalRefunded || 0)}
             </div>
-            <div className="text-xs text-slate-500 mt-1">Approved clawbacks</div>
+            <div className="text-xs text-[#737487] mt-1">Approved clawbacks</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-[#F3EAFF] text-[#873CE8] flex items-center justify-center">
             <RotateCcw className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E8E8EF] rounded-2xl p-5 shadow-2xs flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Refunds</div>
-            <div className="text-2xl font-extrabold text-[#17172B] mt-1">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#737487]">Pending Refunds</div>
+            <div className="text-2xl font-extrabold text-[#873CE8] mt-1">
               {stats?.pendingRefunds || 0}
             </div>
-            <div className="text-xs text-slate-500 mt-1">Awaiting CEO audit</div>
+            <div className="text-xs text-[#737487] mt-1">Awaiting CEO audit</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-[#6A00F4] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-[#F3EAFF] text-[#873CE8] flex items-center justify-center">
             <AlertCircle className="w-6 h-6" />
           </div>
         </div>

@@ -304,28 +304,28 @@ export default function UniversalExpenseClaimsView({ portalRole = 'EMPLOYEE' }) 
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div className="text-xs font-medium text-slate-500">Total Claimed Value</div>
-          <div className="text-xl font-bold text-slate-900 mt-1 font-mono">
+        <div className="bg-white rounded-2xl border border-[#E9E5EF] p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">Total Claimed Value</div>
+          <div className="text-xl font-bold text-[#873CE8] mt-1 font-mono">
             ₹{totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">{activeList.length} total claims recorded</div>
+          <div className="text-[11px] text-[#777281] mt-1">{activeList.length} total claims recorded</div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div className="text-xs font-medium text-slate-500">Approved &amp; Settled</div>
-          <div className="text-xl font-bold text-emerald-600 mt-1 font-mono">
+        <div className="bg-white rounded-2xl border border-[#E9E5EF] p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">Approved &amp; Settled</div>
+          <div className="text-xl font-bold text-[#873CE8] mt-1 font-mono">
             ₹{approvedTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Verified for disbursement</div>
+          <div className="text-[11px] text-[#777281] mt-1">Verified for disbursement</div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div className="text-xs font-medium text-slate-500">Pending Authorization</div>
-          <div className="text-xl font-bold text-amber-600 mt-1 font-mono">
+        <div className="bg-white rounded-2xl border border-[#E9E5EF] p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">Pending Authorization</div>
+          <div className="text-xl font-bold text-[#873CE8] mt-1 font-mono">
             ₹{pendingTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[11px] text-[#777281] mt-1">
             {activeList.filter((c) => c.status === 'PENDING').length} claims awaiting review
           </div>
         </div>

@@ -358,8 +358,14 @@ export default function LeaveManagementPage() {
                         {new Date(l.startDate).toLocaleDateString()} to {new Date(l.endDate).toLocaleDateString()}
                       </td>
 
-                      <td className="py-3 px-4 text-center font-bold text-slate-900 dark:text-white">
-                        {l.totalDays}
+                      <td className="py-3 px-4 text-center font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                        {Number(l.totalDays) === 0.25
+                          ? 'Permission (0.25d)'
+                          : Number(l.totalDays) === 0.5
+                          ? 'Half Day (0.5d)'
+                          : Number(l.totalDays) === 1
+                          ? 'Full Day (1d)'
+                          : `${l.totalDays} Days`}
                       </td>
 
                       <td className="py-3 px-4 max-w-xs">
@@ -539,12 +545,38 @@ export default function LeaveManagementPage() {
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Leave Duration
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: 'Full Day', daysVal: 1 },
+                    { label: 'Half Day', daysVal: 0.5 },
+                    { label: 'Permission', daysVal: 0.25 }
+                  ].map((opt) => (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      onClick={() => setTotalDays(opt.daysVal)}
+                      className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                        Number(totalDays) === opt.daysVal
+                          ? 'bg-[#F0E5FF] text-[#702BC5] border-[#873CE8]'
+                          : 'bg-white text-[#777281] border-[#E9E5EF] hover:bg-[#F8F7FC]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Total Working Days <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="number"
-                  min="0.5"
-                  step="0.5"
+                  step="0.25"
+                  min="0.25"
                   value={totalDays}
                   onChange={(e) => setTotalDays(e.target.value)}
                   className="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none"

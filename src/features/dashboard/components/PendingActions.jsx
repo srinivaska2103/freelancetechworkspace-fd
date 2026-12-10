@@ -43,52 +43,50 @@ export function PendingActions({ stats }) {
     : 'ceo';
 
   const delayedProjects = stats?.business?.delayedProjects || 0;
-  const pendingRefunds = stats?.finance?.totalRefunds ? 1 : 0; // Indicative pending count
+  const pendingRefunds = stats?.finance?.pendingRefunds || 0;
+  const pendingQuotations = stats?.business?.pendingQuotations || 0;
+  const pendingExpenses = stats?.finance?.pendingExpenses || 0;
 
   const items = [
     {
-      title: 'Delayed Projects Requiring Review',
+      title: 'Delayed Projects',
       count: delayedProjects,
-      desc: 'Target deadline has passed without completion status.',
+      desc: 'Target deadline passed without completion.',
       icon: AlertCircle,
-      href: `/${companySlug}/${roleBase}/projects`,
-      color: 'text-rose-600 bg-rose-50 border-rose-200'
+      href: `/${companySlug}/${roleBase}/projects`
     },
     {
-      title: 'Refund Authorization Pipeline',
+      title: 'Refund Requests',
       count: pendingRefunds,
-      desc: 'Submitted refund requests awaiting review and approval.',
+      desc: 'Submitted refund requests awaiting review.',
       icon: RotateCcw,
-      href: `/${companySlug}/${roleBase}/refunds`,
-      color: 'text-amber-600 bg-amber-50 border-amber-200'
+      href: `/${companySlug}/${roleBase}/refunds`
     },
     {
-      title: 'Quotation Approvals Pending',
-      count: 2,
-      desc: 'Draft proposals ready for pricing review before client issuance.',
+      title: 'Quotation Approvals',
+      count: pendingQuotations,
+      desc: 'Draft proposals ready for pricing review.',
       icon: FileQuestion,
-      href: `/${companySlug}/${roleBase}/quotations`,
-      color: 'text-[#6A00F4] bg-[#F2EAFE] border-[#E9D5FF]'
+      href: `/${companySlug}/${roleBase}/quotations`
     },
     {
-      title: 'Corporate Expenses Pending Approval',
-      count: 3,
-      desc: 'Staff expense receipts awaiting financial sign-off.',
+      title: 'Corporate Expenses',
+      count: pendingExpenses,
+      desc: 'Staff expense receipts awaiting sign-off.',
       icon: IndianRupee,
-      href: `/${companySlug}/${roleBase}/expenses`,
-      color: 'text-purple-600 bg-purple-50 border-purple-200'
+      href: `/${companySlug}/${roleBase}/expenses`
     }
   ];
 
   return (
-    <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
+    <div className="p-5 rounded-xl bg-white border border-[#E9E5EF] flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 className="text-sm font-bold text-slate-900">
-            Actionable Pending Items
+        <div className="flex items-center justify-between pb-3 border-b border-[#E9E5EF]">
+          <h3 className="text-sm font-bold text-[#211B2C]">
+            Pending Approvals
           </h3>
-          <span className="text-[10px] font-mono font-bold text-[#6A00F4] bg-[#F2EAFE] px-2 py-0.5 rounded border border-[#E9D5FF]">
-            ATTENTION REQUIRED
+          <span className="text-[10px] font-semibold text-[#702BC5] bg-[#F0E5FF] px-2 py-0.5 rounded-full">
+            Live Queue
           </span>
         </div>
 

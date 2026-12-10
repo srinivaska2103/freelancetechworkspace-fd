@@ -97,49 +97,49 @@ export default function ProjectManagerDashboardPage() {
             <div className="text-2xl font-extrabold text-[#6A00F4] mt-1">
               {stats?.totalAssigned || 0}
             </div>
-            <div className="text-xs text-slate-500 mt-1">Total engagements</div>
+            <div className="text-xs text-[#737487] mt-1">Total engagements</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-[#6A00F4] flex items-center justify-center">
-            <FolderKanban className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F3EAFF] text-[#873CE8] flex items-center justify-center">
+            <FolderKanban className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E8E8EF] rounded-2xl p-5 shadow-2xs flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">In Active Sprint</div>
-            <div className="text-2xl font-extrabold text-blue-600 mt-1">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#8792A4]">In Active Sprint</div>
+            <div className="text-[26px] font-extrabold text-[#873CE8] mt-1">
               {stats?.activeProjects || 0}
             </div>
-            <div className="text-xs text-slate-500 mt-1">Execution phase</div>
+            <div className="text-xs text-[#737487] mt-1">Execution phase</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-            <Clock className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F3EAFF] text-[#873CE8] flex items-center justify-center">
+            <Clock className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E8E8EF] rounded-2xl p-5 shadow-2xs flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Delivered</div>
-            <div className="text-2xl font-extrabold text-emerald-600 mt-1">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#8792A4]">Delivered</div>
+            <div className="text-[26px] font-extrabold text-[#873CE8] mt-1">
               {stats?.completedProjects || 0}
             </div>
-            <div className="text-xs text-slate-500 mt-1">Completed sign-offs</div>
+            <div className="text-xs text-[#737487] mt-1">Completed sign-offs</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <CheckSquare className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F3EAFF] text-[#873CE8] flex items-center justify-center">
+            <CheckSquare className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E8E6F0] rounded-[16px] p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E8E8EF] rounded-2xl p-5 shadow-2xs flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">On Hold / Blocked</div>
-            <div className="text-2xl font-extrabold text-amber-600 mt-1">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#8792A4]">On Hold / Blocked</div>
+            <div className="text-[26px] font-extrabold text-[#873CE8] mt-1">
               {stats?.onHoldProjects || 0}
             </div>
-            <div className="text-xs text-slate-500 mt-1">Pending review</div>
+            <div className="text-xs text-[#737487] mt-1">Pending review</div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <AlertTriangle className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F3EAFF] text-[#873CE8] flex items-center justify-center">
+            <AlertTriangle className="w-5 h-5" />
           </div>
         </div>
       </div>

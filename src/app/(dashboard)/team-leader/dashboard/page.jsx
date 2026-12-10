@@ -139,70 +139,70 @@ export default function TeamLeaderDashboardPage() {
       {/* 4 PRIMARY METRIC CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Squad Members */}
-        <div className="bg-white border border-[#E8E6F0] rounded-2xl p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E9E5EF] rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Squad Members</div>
-            <div className="text-2xl font-black text-[#6A00F4] mt-1">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">Squad Members</div>
+            <div className="text-2xl font-bold text-[#873CE8] mt-1">
               {stats.totalSquadMembers || 0}
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">
+            <div className="text-[11px] text-[#777281] mt-1">
               Across {stats.squadCount || 0} delivery squad{stats.squadCount === 1 ? '' : 's'}
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-[#6A00F4] flex items-center justify-center shrink-0">
-            <Users className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F0E5FF] text-[#873CE8] flex items-center justify-center shrink-0">
+            <Users className="w-5 h-5" />
           </div>
         </div>
 
         {/* Assigned Projects */}
-        <div className="bg-white border border-[#E8E6F0] rounded-2xl p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E9E5EF] rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Assigned Projects</div>
-            <div className="text-2xl font-black text-blue-600 mt-1">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">Assigned Projects</div>
+            <div className="text-2xl font-bold text-[#873CE8] mt-1">
               {stats.assignedProjectsCount || 0}
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">
+            <div className="text-[11px] text-[#777281] mt-1">
               {stats.activeProjectsCount || 0} in active execution
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <FolderKanban className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F0E5FF] text-[#873CE8] flex items-center justify-center shrink-0">
+            <FolderKanban className="w-5 h-5" />
           </div>
         </div>
 
         {/* Task Delivery Velocity */}
-        <div className="bg-white border border-[#E8E6F0] rounded-2xl p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E9E5EF] rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sprint Tasks</div>
-            <div className="text-2xl font-black text-emerald-600 mt-1">
-              {stats.completedTasksCount || 0} <span className="text-sm font-semibold text-slate-400">/ {stats.totalTasksCount || 0}</span>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">Sprint Tasks</div>
+            <div className="text-2xl font-bold text-[#873CE8] mt-1">
+              {stats.completedTasksCount || 0} <span className="text-sm font-semibold text-[#8792A4]">/ {stats.totalTasksCount || 0}</span>
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">
+            <div className="text-[11px] text-[#777281] mt-1">
               {stats.taskCompletionRate || 0}% velocity complete
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckSquare className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F0E5FF] text-[#873CE8] flex items-center justify-center shrink-0">
+            <CheckSquare className="w-5 h-5" />
           </div>
         </div>
 
         {/* Pending & Overdue Schedule */}
-        <div className="bg-white border border-[#E8E6F0] rounded-2xl p-5 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-[#E9E5EF] rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Schedule Health</div>
-            <div className="text-2xl font-black text-[#FF9F0A] mt-1">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8792A4]">Schedule Health</div>
+            <div className="text-2xl font-bold text-[#873CE8] mt-1">
               {stats.pendingTasksCount || 0} Pending
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">
+            <div className="text-[11px] text-[#777281] mt-1">
               {stats.overdueTasksCount > 0 ? (
-                <span className="text-rose-600 font-bold">{stats.overdueTasksCount} overdue</span>
+                <span className="text-rose-600 font-semibold">{stats.overdueTasksCount} overdue</span>
               ) : (
                 'All milestones on track'
               )}
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#FF9F0A] flex items-center justify-center shrink-0">
-            <CalendarDays className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#F0E5FF] text-[#873CE8] flex items-center justify-center shrink-0">
+            <CalendarDays className="w-5 h-5" />
           </div>
         </div>
       </div>

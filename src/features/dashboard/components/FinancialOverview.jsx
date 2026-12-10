@@ -1,136 +1,61 @@
 'use client';
 
-import { formatCurrency } from '@/utils';
-import {
-  TrendingUp,
-  CreditCard,
-  RotateCcw,
-  Receipt,
-  FileCheck2,
-  IndianRupee,
-  HelpCircle
-} from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { extractCompanySlugFromPath } from '@/utils/companyHelper';
+import { Wallet } from 'lucide-react';
+
+const formatInr = (val) => {
+  const num = Number(val) || 0;
+  return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
 
 export function FinancialOverview({ stats }) {
-  const pathname = usePathname();
-  const companySlug = extractCompanySlugFromPath(pathname) || 'freelance-tech';
-  const isCeo = pathname?.includes('/ceo');
-  const isAdmin = pathname?.includes('/admin');
-  const roleBase = isCeo ? 'ceo' : isAdmin ? 'admin' : 'ceo';
-
-  const invoiceHref = isCeo
-    ? `/${companySlug}/${roleBase}/accounting/invoices`
-    : `/${companySlug}/${roleBase}/invoices`;
-
   const fin = stats?.finance || {};
 
-  const cards = [
-    {
-      title: 'Total Signed Value',
-      value: fin.totalProjectValue || 0,
-      definition: 'Sum total contractual value of all signed projects in PostgreSQL.',
-      icon: TrendingUp,
-      color: 'blue',
-      href: `/${companySlug}/${roleBase}/projects`
-    },
-    {
-      title: 'Advance Received',
-      value: fin.advanceRequired !== undefined ? fin.advanceRequired : (fin.advanceReceived || 0),
-      definition: 'Initial mobilization advance payments collected from clients.',
-      icon: FileCheck2,
-      color: 'purple',
-      href: `/${companySlug}/${roleBase}/payments`
-    },
-    {
-      title: 'Net Payments Collected',
-      value: fin.totalPaymentsCollected || 0,
-      definition: 'Completed client payments minus total completed refund reversals.',
-      icon: CreditCard,
-      color: 'emerald',
-      href: `/${companySlug}/${roleBase}/payments`
-    },
-    {
-      title: 'Outstanding Receivables',
-      value: fin.outstandingPayments || 0,
-      definition: 'Total Project Value minus Total Completed Payments.',
-      icon: IndianRupee,
-      color: 'amber',
-      href: invoiceHref
-    },
-    {
-      title: 'Completed Refunds',
-      value: fin.totalRefunds || 0,
-      definition: 'Verified payment reversals executed with status REFUNDED.',
-      icon: RotateCcw,
-      color: 'rose',
-      href: `/${companySlug}/${roleBase}/refunds`
-    },
-    {
-      title: 'Monthly Expenses',
-      value: fin.monthlyExpenses || 0,
-      definition: 'Approved corporate and project expenditures recorded this month.',
-      icon: Receipt,
-      color: 'rose',
-      href: `/${companySlug}/${roleBase}/expenses`
-    },
-    {
-      title: 'Net Cash Surplus',
-      value: fin.netCashSurplus || 0,
-      definition: 'Monthly collected cash minus approved corporate expenses (Cash basis).',
-      icon: TrendingUp,
-      color: 'emerald',
-      href: `/${companySlug}/${roleBase}/reports`
-    }
+  const supporting = [
+    { label: 'Total Signed Value', value: formatInr(fin.totalProjectValue) },
+    { label: 'Advance Received', value: formatInr(fin.advanceReceived) },
+    { label: 'Net Payments Collected', value: formatInr(fin.totalPaymentsCollected) },
+    { label: 'Outstanding Receivables', value: formatInr(fin.outstandingPayments) },
+    { label: 'Completed Refunds', value: formatInr(fin.totalRefunds) },
+    { label: 'Monthly Expenses', value: formatInr(fin.monthlyExpenses) }
   ];
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Financial Health & Liquidity
-          </h2>
-          <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-            CASH BASIS ONLY
-          </span>
+    <div className="bg-white border border-[#E9E5EF] rounded-2xl p-5 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#F0EDF5]">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-[#F0E5FF] text-[#873CE8] flex items-center justify-center">
+            <Wallet className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-[#211B2C]">Financial Overview</h2>
+            <p className="text-[11px] text-[#777281]">Cash Basis Only &bull; Currency: INR (₹)</p>
+          </div>
         </div>
-        <span className="text-[11px] text-slate-400">Currency: INR (₹)</span>
+        <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#F5F3FA] text-[#702BC5] border border-[#E9E5EF]">
+          Cash Basis Only
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
-        {cards.map((c, i) => {
-          const Icon = c.icon;
-          return (
-            <Link
-              key={i}
-              href={c.href}
-              className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs hover:border-[#6A00F4]/40 hover:shadow-sm transition flex flex-col justify-between group"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-slate-500 truncate">{c.title}</span>
-                <span title={c.definition} className="text-slate-400 hover:text-slate-600 cursor-help">
-                  <HelpCircle className="w-3.5 h-3.5" />
-                </span>
-              </div>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 pt-4 items-center">
+        <div className="p-4 rounded-xl bg-[#F8F7FC] border border-[#E9E5EF]">
+          <span className="text-xs font-medium text-[#777281] block">Net Cash Surplus</span>
+          <div className="text-2xl font-bold text-[#211B2C] mt-1">
+            {formatInr(fin.netCashSurplus)}
+          </div>
+          <span className="text-[11px] text-[#16A085] font-medium mt-1 block">
+            Collected minus approved expenses
+          </span>
+        </div>
 
-              <div className="mt-3">
-                <div className="text-lg font-bold font-mono tracking-tight text-slate-900">
-                  {formatCurrency(c.value)}
-                </div>
-              </div>
-
-              <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
-                <span className="truncate">{c.definition.slice(0, 26)}...</span>
-                <Icon className="w-3.5 h-3.5 shrink-0 text-slate-400 group-hover:text-[#6A00F4] transition" />
-              </div>
-            </Link>
-          );
-        })}
+        <div className="lg:col-span-3 grid grid-cols-2 sm:grid-cols-3 gap-4">
+          {supporting.map((item) => (
+            <div key={item.label} className="p-3 rounded-xl border border-[#F0EDF5] bg-white">
+              <span className="text-[11px] text-[#777281] block truncate">{item.label}</span>
+              <span className="text-sm font-bold text-[#211B2C] mt-1 block">{item.value}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 }
-

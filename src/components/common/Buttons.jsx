@@ -5,7 +5,7 @@ export function SecondaryButton({ children, className = '', icon: Icon, isLoadin
   const { isLoading: _unusedLoading, ...buttonProps } = props;
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#14132B] border border-[#E8E6F0] dark:border-[#262447] text-[#6A00F4] dark:text-[#A855F7] hover:bg-[#F2EAFE] dark:hover:bg-[#21163B] text-xs font-semibold transition active:scale-[0.98] disabled:opacity-50 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#14132B] border border-[#E9E5EF] dark:border-[#262447] text-[#211B2C] dark:text-[#A855F7] hover:bg-[#F5F3FA] dark:hover:bg-[#21163B] text-xs font-semibold transition active:scale-[0.98] disabled:opacity-50 ${className}`}
       disabled={isLoading || buttonProps.disabled}
       {...buttonProps}
     >
@@ -23,7 +23,7 @@ export function PrimaryButton({ children, className = '', icon: Icon, isLoading,
   const { isLoading: _unusedLoading, ...buttonProps } = props;
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#6A00F4] hover:bg-[#5400C7] text-white text-xs font-semibold shadow-sm transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none ${className}`}
+      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#873CE8] hover:bg-[#742BD0] text-white text-xs font-semibold shadow-2xs transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none ${className}`}
       disabled={isLoading || buttonProps.disabled}
       {...buttonProps}
     >

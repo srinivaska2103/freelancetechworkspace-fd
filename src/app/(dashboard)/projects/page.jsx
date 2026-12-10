@@ -121,7 +121,7 @@ export default function ProjectOverviewPage() {
           </button>
           <Link
             href={createProjectHref}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-[#2563EB] hover:bg-[#5400C7] text-white text-xs font-semibold shadow-md shadow-[#6A00F4]/20 transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#873CE8] hover:bg-[#742BD0] text-white text-xs font-semibold transition"
           >
             <Plus className="w-4 h-4" />
             <span>Create Project</span>
@@ -131,89 +131,89 @@ export default function ProjectOverviewPage() {
 
       {/* KPI Count Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
-        <div className="p-3.5 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[10px] font-medium text-[#64748B]">Total Projects</span>
-          <div className="text-lg font-bold text-[#111827] mt-1">{stats.total || 0}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E9E5EF]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8792A4]">Total Projects</span>
+          <div className="text-lg font-bold text-[#873CE8] mt-1">{stats.total || 0}</div>
         </div>
-        <div className="p-3.5 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[10px] font-medium text-[#64748B]">Active Delivery</span>
-          <div className="text-lg font-bold text-[#6A00F4] mt-1">{stats.activeProjects || 0}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E9E5EF]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8792A4]">Active Delivery</span>
+          <div className="text-lg font-bold text-[#873CE8] mt-1">{stats.activeProjects || 0}</div>
         </div>
-        <div className="p-3.5 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[10px] font-medium text-[#64748B]">Not Started</span>
-          <div className="text-lg font-bold text-slate-600 mt-1">{stats.notStarted || 0}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E9E5EF]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8792A4]">Not Started</span>
+          <div className="text-lg font-bold text-[#873CE8] mt-1">{stats.notStarted || 0}</div>
         </div>
-        <div className="p-3.5 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[10px] font-medium text-[#64748B]">In Progress</span>
-          <div className="text-lg font-bold text-indigo-600 mt-1">{stats.inProgress || 0}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E9E5EF]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8792A4]">In Progress</span>
+          <div className="text-lg font-bold text-[#873CE8] mt-1">{stats.inProgress || 0}</div>
         </div>
-        <div className="p-3.5 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[10px] font-medium text-[#64748B]">On Hold</span>
-          <div className="text-lg font-bold text-amber-600 mt-1">{stats.onHold || 0}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E9E5EF]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8792A4]">On Hold</span>
+          <div className="text-lg font-bold text-[#873CE8] mt-1">{stats.onHold || 0}</div>
         </div>
-        <div className="p-3.5 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[10px] font-medium text-[#64748B]">Completed</span>
-          <div className="text-lg font-bold text-emerald-600 mt-1">{stats.completed || 0}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E9E5EF]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8792A4]">Completed</span>
+          <div className="text-lg font-bold text-[#873CE8] mt-1">{stats.completed || 0}</div>
         </div>
-        <div className="p-3.5 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[10px] font-medium text-rose-600">Delayed</span>
-          <div className="text-lg font-bold text-rose-600 mt-1">{stats.delayed || 0}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E9E5EF]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8792A4]">Delayed</span>
+          <div className="text-lg font-bold text-[#873CE8] mt-1">{stats.delayed || 0}</div>
         </div>
-        <div className="p-3.5 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-          <span className="text-[10px] font-medium text-[#64748B]">Cancelled</span>
-          <div className="text-lg font-bold text-slate-500 mt-1">{stats.cancelled || 0}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E9E5EF]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8792A4]">Cancelled</span>
+          <div className="text-lg font-bold text-[#873CE8] mt-1">{stats.cancelled || 0}</div>
         </div>
       </div>
 
       {/* Financial Health Row (Hidden for Team Leader, visible for CEO / PM / Finance) */}
       {!isTl && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-          <div className="p-4 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] font-medium text-[#64748B]">Total Contract Value</span>
-            <div className="text-base font-bold text-[#111827] mt-1 font-mono truncate">
+          <div className="p-4 rounded-2xl bg-white border border-[#E9E5EF]">
+            <span className="text-[11px] font-semibold text-[#777281]">Total Contract Value</span>
+            <div className="text-base font-bold text-[#873CE8] mt-1 font-mono truncate">
               ₹ {(fin.totalProjectValue || 0).toLocaleString('en-IN')}
             </div>
-            <span className="text-[10px] text-[#64748B] block mt-0.5">Approved budgets</span>
+            <span className="text-[10px] text-[#8792A4] block mt-0.5">Approved budgets</span>
           </div>
 
-          <div className="p-4 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] font-medium text-[#64748B]">Advance Received</span>
-            <div className="text-base font-bold text-[#6A00F4] mt-1 font-mono truncate">
+          <div className="p-4 rounded-2xl bg-white border border-[#E9E5EF]">
+            <span className="text-[11px] font-semibold text-[#777281]">Advance Received</span>
+            <div className="text-base font-bold text-[#873CE8] mt-1 font-mono truncate">
               ₹ {(fin.totalAdvanceReceived || 0).toLocaleString('en-IN')}
             </div>
-            <span className="text-[10px] text-[#64748B] block mt-0.5">Mobilization capital</span>
+            <span className="text-[10px] text-[#8792A4] block mt-0.5">Mobilization capital</span>
           </div>
 
-          <div className="p-4 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] font-medium text-[#64748B]">Payments Collected</span>
-            <div className="text-base font-bold text-emerald-600 mt-1 font-mono truncate">
+          <div className="p-4 rounded-2xl bg-white border border-[#E9E5EF]">
+            <span className="text-[11px] font-semibold text-[#777281]">Payments Collected</span>
+            <div className="text-base font-bold text-[#873CE8] mt-1 font-mono truncate">
               ₹ {(fin.totalPaymentsReceived || 0).toLocaleString('en-IN')}
             </div>
-            <span className="text-[10px] text-[#64748B] block mt-0.5">Real verified cash</span>
+            <span className="text-[10px] text-[#8792A4] block mt-0.5">Real verified cash</span>
           </div>
 
-          <div className="p-4 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] font-medium text-[#64748B]">Outstanding Dues</span>
-            <div className="text-base font-bold text-pink-600 mt-1 font-mono truncate">
+          <div className="p-4 rounded-2xl bg-white border border-[#E9E5EF]">
+            <span className="text-[11px] font-semibold text-[#777281]">Outstanding Dues</span>
+            <div className="text-base font-bold text-[#873CE8] mt-1 font-mono truncate">
               ₹ {(fin.outstandingAmount || 0).toLocaleString('en-IN')}
             </div>
-            <span className="text-[10px] text-[#64748B] block mt-0.5">Contract balance</span>
+            <span className="text-[10px] text-[#8792A4] block mt-0.5">Contract balance</span>
           </div>
 
-          <div className="p-4 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] font-medium text-[#64748B]">Project Expenses</span>
-            <div className="text-base font-bold text-amber-600 mt-1 font-mono truncate">
+          <div className="p-4 rounded-2xl bg-white border border-[#E9E5EF]">
+            <span className="text-[11px] font-semibold text-[#777281]">Project Expenses</span>
+            <div className="text-base font-bold text-[#873CE8] mt-1 font-mono truncate">
               ₹ {(fin.totalExpenses || 0).toLocaleString('en-IN')}
             </div>
-            <span className="text-[10px] text-[#64748B] block mt-0.5">Recorded expenditures</span>
+            <span className="text-[10px] text-[#8792A4] block mt-0.5">Recorded expenditures</span>
           </div>
 
-          <div className="p-4 rounded-[14px] bg-white border border-[#E2E8F0] shadow-xs">
-            <span className="text-[11px] font-medium text-[#64748B]">Net Cash Position</span>
-            <div className="text-base font-bold text-emerald-700 mt-1 font-mono truncate">
+          <div className="p-4 rounded-2xl bg-white border border-[#E9E5EF]">
+            <span className="text-[11px] font-semibold text-[#777281]">Net Cash Position</span>
+            <div className="text-base font-bold text-[#873CE8] mt-1 font-mono truncate">
               ₹ {(fin.netCashPosition || 0).toLocaleString('en-IN')}
             </div>
-            <span className="text-[10px] text-[#64748B] block mt-0.5">Collections minus expenses</span>
+            <span className="text-[10px] text-[#8792A4] block mt-0.5">Collections minus expenses</span>
           </div>
         </div>
       )}

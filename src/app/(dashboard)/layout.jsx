@@ -113,7 +113,7 @@ export default function DashboardLayout({ children, companySlug: propCompanySlug
   return (
     <div className={`min-h-screen bg-[#F7F7FB] text-[#17172B] flex flex-col selection:bg-[#6A00F4] selection:text-white ${isChatRoute ? 'h-screen overflow-hidden' : ''}`}>
       <Sidebar />
-      <div className={`flex flex-col flex-1 min-w-0 transition-all duration-200 lg:pl-64 ${isChatRoute ? 'h-screen overflow-hidden' : ''}`}>
+      <div className={`flex flex-col flex-1 min-w-0 transition-all duration-300 lg:pl-[292px] ${isChatRoute ? 'h-screen overflow-hidden' : ''}`}>
         <Header />
         <main className={`flex-1 max-w-full w-full mx-auto ${
           isChatRoute

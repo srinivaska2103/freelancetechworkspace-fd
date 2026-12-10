@@ -95,11 +95,11 @@ export default function ProjectCalendarPage() {
     .filter((e) => filterType === 'ALL' || e.type === filterType)
     .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-  if (!isEmployeeView && ['ceo', 'admin', 'project-manager', 'team-leader'].includes(currentRole)) {
+  if (pathname?.includes('/projects/calendar') || (!isEmployeeView && ['ceo', 'admin', 'project-manager', 'team-leader'].includes(currentRole))) {
     return (
       <ProjectCalendarSpreadsheet
-        projects={rawProjects}
-        tasks={rawTasks}
+        projects={projects}
+        tasks={tasks}
         employees={employees || []}
         userRole={user?.role || currentRole.toUpperCase().replace(/-/g, '_')}
         onRefresh={() => {
@@ -153,11 +153,11 @@ export default function ProjectCalendarPage() {
             {events.map((evt) => {
               const eventDate = new Date(evt.date);
               const isPast = eventDate < new Date() && evt.status !== 'COMPLETED';
-              if (!isEmployeeView && ['ceo', 'admin', 'project-manager', 'team-leader'].includes(currentRole)) {
+              if (pathname?.includes('/projects/calendar') || (!isEmployeeView && ['ceo', 'admin', 'project-manager', 'team-leader'].includes(currentRole))) {
     return (
       <ProjectCalendarSpreadsheet
-        projects={rawProjects}
-        tasks={rawTasks}
+        projects={projects}
+        tasks={tasks}
         employees={employees || []}
         userRole={user?.role || currentRole.toUpperCase().replace(/-/g, '_')}
         onRefresh={() => {

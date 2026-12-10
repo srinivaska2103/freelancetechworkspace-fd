@@ -4,25 +4,28 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-brand-purple: #6A00F4;
-  --color-brand-purple-hover: #5400C7;
+  --color-brand-purple: #873CE8;
+  --color-brand-purple-hover: #742BD0;
   --color-brand-magenta: #D414A5;
-  --color-brand-coral: #FF4B35;
-  --color-brand-orange: #FF9F0A;
-  --color-brand-navy: #15213D;
-  --color-brand-sidebar: #101025;
-  --color-brand-sidebar-hover: #21163B;
-  --color-brand-selected: #F2EAFE;
+  --color-brand-coral: #E05252;
+  --color-brand-orange: #E9A23B;
+  --color-brand-navy: #211B2C;
+  --color-brand-sidebar: #FFFFFF;
+  --color-brand-sidebar-hover: #F5F3FA;
+  --color-brand-selected: #F0E5FF;
 }
 
 :root {
-  --background: #F7F7FB;
-  --foreground: #17172B;
+  --background: #F8F7FC;
+  --foreground: #211B2C;
+  --card: #FFFFFF;
+  --border: #E9E5EF;
+  --muted: #777281;
 }
 
 body {
-  background-color: #F7F7FB;
-  color: #17172B;
+  background-color: #F8F7FC;
+  color: #211B2C;
 }
 
 /* Modern Enterprise Form Controls Global Styling */

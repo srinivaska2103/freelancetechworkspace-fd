@@ -1,5 +1,7 @@
 'use client';
 
+import { CustomSelect } from '@/components/ui/CustomSelect';
+
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import Link from 'next/link';
@@ -174,90 +176,50 @@ export function RoleLoginForm({ portalRole = 'employee' }) {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto py-6 px-4">
-      {/* Modern Dual-Pane Elevated Container */}
-      <div className="bg-white/95 backdrop-blur-md rounded-[28px] border border-slate-200/90 shadow-[0_24px_70px_-12px_rgba(15,23,42,0.12),0_8px_20px_-8px_rgba(15,23,42,0.06)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[620px]">
-        
-        {/* Left Side: Modern Interactive Role Selector & Brand Showcase (5 cols) */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-slate-50 via-[#F8F7FD] to-purple-50/50 p-7 sm:p-9 border-b lg:border-b-0 lg:border-r border-slate-200/80 flex flex-col justify-between">
-          <div>
-            {/* Top Logo & System Tag */}
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-11 h-11 rounded-2xl bg-white shadow-xs border border-slate-200/80 flex items-center justify-center p-2 overflow-hidden">
-                <img
-                  src="/freelance-logo.png"
-                  alt="Vexa Tech Logo"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div>
-                <div className="text-sm font-black tracking-tight text-slate-900 uppercase">
-                  {companyBrand.main} <span className="text-[#6A00F4]">{companyBrand.highlight}</span>
-                </div>
-                <div className="text-[11px] font-semibold text-slate-400">Office Management Suite</div>
-              </div>
+    <div className="w-full max-w-[480px] mx-auto py-8 px-4">
+      <div className="bg-white rounded-2xl border border-[#E9E5EF] shadow-sm p-6 sm:p-8 space-y-6">
+        {/* Compact Brand Header */}
+        <div className="flex items-center justify-between border-b border-[#F0EDF5] pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#F8F7FC] border border-[#E9E5EF] flex items-center justify-center p-1.5 overflow-hidden">
+              <img
+                src="/freelance-logo.png"
+                alt="Freelance Tech Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
-
-            <div className="mb-5">
-              <h2 className="text-base font-bold text-slate-900 tracking-tight">Select Role Portal</h2>
-              <p className="text-xs text-slate-500 mt-0.5">Choose your assigned security clearance to sign in</p>
-            </div>
-
-            {/* Role List Cards matching exact UI design reference */}
-            <div className="space-y-2.5">
-              {ROLE_PORTAL_LIST.map((p) => {
-                const isSelected = p.slug === currentPortal.slug;
-                return (
-                  <button
-                    key={p.slug}
-                    type="button"
-                    onClick={() => handleRoleSelect(p.slug)}
-                    className={`w-full text-left p-3.5 rounded-[16px] border transition-all duration-200 cursor-pointer flex flex-col justify-center ${
-                      isSelected
-                        ? 'bg-[#6A00F4] text-white border-[#6A00F4] shadow-lg shadow-purple-600/25 scale-[1.01]'
-                        : 'bg-white hover:bg-slate-50/90 text-slate-900 border-slate-200/90 shadow-2xs hover:border-purple-200'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className={`font-bold text-[13px] tracking-tight ${isSelected ? 'text-white' : 'text-slate-900'}`}>
-                        {p.title}
-                      </span>
-                      {isSelected && (
-                        <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
-                      )}
-                    </div>
-                    <p className={`text-[11px] mt-0.5 leading-snug line-clamp-1 ${
-                      isSelected ? 'text-purple-100' : 'text-slate-400'
-                    }`}>
-                      {p.description}
-                    </p>
-                  </button>
-                );
-              })}
+            <div>
+              <div className="text-sm font-extrabold tracking-tight text-[#211B2C] uppercase">
+                {companyBrand.main} <span className="text-[#873CE8]">{companyBrand.highlight}</span>
+              </div>
+              <div className="text-[11px] font-semibold text-[#777281]">WORKSPACE</div>
             </div>
           </div>
-
-          {/* Bottom Security Note */}
-          <div className="pt-6 mt-6 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-400">
-            <span className="flex items-center gap-1.5 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              End-to-End Encrypted Auth
-            </span>
-            <span className="font-semibold text-slate-500">v2.4 LTS</span>
-          </div>
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F0E5FF] text-[#873CE8]">
+            {currentPortal.title}
+          </span>
         </div>
 
-        {/* Right Side: Sleek Authentication Form (7 cols) */}
-        <div className="lg:col-span-7 p-7 sm:p-12 flex flex-col justify-center">
-          <div className="max-w-md w-full mx-auto">
-            
-            {/* Active Portal Header Badge */}
-            <div className="mb-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2EAFE] text-[#6A00F4] text-xs font-bold mb-3 border border-purple-100 shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-[#6A00F4] animate-pulse"></span>
-                <span>{currentPortal.title}</span>
-              </div>
-              <h1 className="text-2xl font-black tracking-tight text-slate-900">
+        {/* Compact Role Selector Dropdown */}
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-[#211B2C]">Select Your Role</label>
+          <CustomSelect
+            value={currentPortal.slug}
+            onChange={(slug) => handleRoleSelect(slug)}
+            options={ROLE_PORTAL_LIST.map((p) => ({
+              value: p.slug,
+              label: p.title
+            }))}
+            placeholder="Select role..."
+          />
+          <p className="text-[11px] text-[#777281]">{currentPortal.description}</p>
+        </div>
+
+        {/* Authentication Form */}
+        <div>
+          <div className="w-full">
+            <div className="mb-5">
+              <h1 className="text-xl font-bold tracking-tight text-[#211B2C]">
                 {step === 'VERIFY_OTP' ? 'Enter Verification Code' : 'Welcome to Workspace'}
               </h1>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
