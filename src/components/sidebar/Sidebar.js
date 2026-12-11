@@ -197,6 +197,7 @@ const CEO_ALL_TABS_NAV_TREE = [
         icon: Users,
         children: [
           { label: 'Employees Directory', href: '/ceo/employees', icon: Users },
+          { label: 'Employee Performance', href: '/ceo/performance', icon: BarChart3 },
           { label: 'Departments', href: '/ceo/organization/departments', icon: Building2 },
           { label: 'Designations', href: '/ceo/organization/designations', icon: CheckSquare },
           { label: 'HR Directory', href: '/ceo/hr-directory', icon: Users },

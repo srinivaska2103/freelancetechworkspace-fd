@@ -1,7 +1,7 @@
 'use client';
 
-import ReportsHubPage from '@/app/(dashboard)/reports/page';
+import { PerformanceAnalyticsDashboard } from '@/features/performance/components/PerformanceAnalyticsDashboard';
 
-export default function TlPerformancePage() {
-  return <ReportsHubPage />;
+export default function PerformancePage() {
+  return <PerformanceAnalyticsDashboard />;
 }

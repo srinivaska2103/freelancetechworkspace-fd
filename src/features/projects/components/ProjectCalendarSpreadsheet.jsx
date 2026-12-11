@@ -10,7 +10,13 @@ import {
   Check,
   Loader2,
   AlertCircle,
-  Calendar as CalendarIcon
+  Calendar as CalendarIcon,
+  FileText,
+  FileSpreadsheet,
+  Image as ImageIcon,
+  Video,
+  UploadCloud,
+  X
 } from 'lucide-react';
 import axios from '@/lib/axios';
 import { toast } from '@/components/common/Toast';
@@ -794,41 +800,108 @@ export function ProjectCalendarSpreadsheet({
       {/* Upload Work Proof Modal */}
       {uploadRow && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-[#E9E5EF] p-5 space-y-4">
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-[#E9E5EF] p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-[#F0EDF5] pb-3">
               <div>
                 <h3 className="text-sm font-bold text-[#211B2C]">Upload Work Proof</h3>
                 <p className="text-[11px] text-[#777281]">{uploadRow.task?.title}</p>
               </div>
-              <button type="button" onClick={() => setUploadRow(null)} className="text-xs text-[#777281] hover:text-[#211B2C]">
-                Close
+              <button
+                type="button"
+                onClick={() => setUploadRow(null)}
+                className="p-1 rounded-lg text-[#777281] hover:text-[#211B2C] hover:bg-[#F8F7FC] transition cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <label className="block border-2 border-dashed border-[#E9E5EF] hover:border-[#873CE8] rounded-xl p-5 text-center cursor-pointer bg-[#F8F7FC] transition">
+
+            {/* Drag & Drop Area */}
+            <label
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const dropped = Array.from(e.dataTransfer?.files || []);
+                if (dropped.length > 0) {
+                  setUploadFiles((prev) => [...prev, ...dropped]);
+                }
+              }}
+              className="block border-2 border-dashed border-[#E9E5EF] hover:border-[#873CE8] rounded-xl p-5 text-center cursor-pointer bg-[#F8F7FC] hover:bg-[#FAF7FF] transition"
+            >
               <input
                 type="file"
                 multiple
-                accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.mp4,.webm,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,image/jpeg,image/png,image/webp,video/mp4,video/webm"
                 className="hidden"
-                onChange={(e) => setUploadFiles(Array.from(e.target.files || []))}
+                onChange={(e) => setUploadFiles((prev) => [...prev, ...Array.from(e.target.files || [])])}
               />
-              <p className="text-xs font-semibold text-[#211B2C]">Click to browse or drop images/videos</p>
-              <p className="text-[10px] text-[#777281] mt-1">JPG, PNG, WEBP, MP4, WEBM</p>
-            </label>
-            {uploadFiles.length > 0 && (
-              <div className="space-y-1.5 max-h-32 overflow-y-auto text-xs">
-                {uploadFiles.map((f, i) => (
-                  <div key={i} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F5F3FA]">
-                    <span className="truncate font-medium text-[#211B2C]">{f.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => setUploadFiles((prev) => prev.filter((_, idx) => idx !== i))}
-                      className="text-[11px] text-[#E05252] ml-2"
-                    >
-                      Remove
-                    </button>
+              <div className="w-10 h-10 rounded-xl bg-[#F0E5FF] text-[#873CE8] flex items-center justify-center mx-auto mb-2">
+                <UploadCloud className="w-5 h-5" />
+              </div>
+              <p className="text-xs font-semibold text-[#211B2C]">Click to browse or drag &amp; drop files</p>
+              <p className="text-[10px] text-[#777281] mt-1">Supports multiple files up to configured server limits</p>
+
+              {/* 4 Supported Categories */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-left">
+                <div className="p-2 rounded-lg bg-white border border-[#E9E5EF] flex items-center gap-2">
+                  <FileText className="w-3.5 h-3.5 text-[#873CE8] shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-semibold text-[#211B2C]">Documents</div>
+                    <div className="text-[9px] text-[#777281] truncate">PDF, DOC, DOCX</div>
                   </div>
-                ))}
+                </div>
+                <div className="p-2 rounded-lg bg-white border border-[#E9E5EF] flex items-center gap-2">
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#873CE8] shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-semibold text-[#211B2C]">Spreadsheets</div>
+                    <div className="text-[9px] text-[#777281] truncate">XLS, XLSX, CSV</div>
+                  </div>
+                </div>
+                <div className="p-2 rounded-lg bg-white border border-[#E9E5EF] flex items-center gap-2">
+                  <ImageIcon className="w-3.5 h-3.5 text-[#873CE8] shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-semibold text-[#211B2C]">Images</div>
+                    <div className="text-[9px] text-[#777281] truncate">JPG, PNG, WEBP</div>
+                  </div>
+                </div>
+                <div className="p-2 rounded-lg bg-white border border-[#E9E5EF] flex items-center gap-2">
+                  <Video className="w-3.5 h-3.5 text-[#873CE8] shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-semibold text-[#211B2C]">Videos</div>
+                    <div className="text-[9px] text-[#777281] truncate">MP4, WEBM</div>
+                  </div>
+                </div>
+              </div>
+            </label>
+
+            {uploadFiles.length > 0 && (
+              <div className="space-y-1.5 max-h-40 overflow-y-auto text-xs">
+                {uploadFiles.map((f, i) => {
+                  const ext = f.name.split('.').pop()?.toUpperCase() || 'FILE';
+                  const sizeLabel = f.size >= 1024 * 1024
+                    ? `${(f.size / (1024 * 1024)).toFixed(2)} MB`
+                    : `${Math.max(1, Math.round(f.size / 1024))} KB`;
+                  return (
+                    <div key={i} className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F8F7FC] border border-[#E9E5EF]">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="px-1.5 py-0.5 rounded bg-[#F0E5FF] text-[#702BC5] text-[9px] font-bold shrink-0">
+                          {ext}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="truncate font-medium text-[#211B2C]">{f.name}</div>
+                          <div className="text-[10px] text-[#777281]">{sizeLabel}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setUploadFiles((prev) => prev.filter((_, idx) => idx !== i))}
+                        className="text-[11px] font-semibold text-[#E05252] hover:underline ml-2 shrink-0 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
             <textarea

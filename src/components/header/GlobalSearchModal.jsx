@@ -119,7 +119,7 @@ export function GlobalSearchModal({ isOpen, onClose }) {
 
         {/* Footer Hint */}
         <div className="px-4 py-2.5 bg-slate-50 dark:bg-[#101025] border-t border-slate-100 dark:border-[#262447] flex items-center justify-between text-[11px] text-slate-400">
-          <span>Connected to PostgreSQL live database</span>
+          <span>Search Workspace</span>
           <button onClick={onClose} className="hover:text-slate-600 dark:hover:text-slate-200">
             Close [Esc]
           </button>

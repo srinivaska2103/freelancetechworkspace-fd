@@ -6,6 +6,7 @@ import { chatService } from '@/services/chatService';
 import apiClient from '@/services/api';
 import { EmptyChatState } from './EmptyChatState';
 import { ChatWallpaper } from './ChatWallpaper';
+import { PollMessage } from './PollMessage';
 import { getSocket } from '@/services/socket';
 import {
   MessageSquare,
@@ -899,6 +900,25 @@ export default function ChatView() {
                               '🎤 Voice note'
                             ) : lastMsg.attachments?.length > 0 ? (
                               '📎 Attachment'
+                            ) : lastMsg.content?.startsWith('[POLL]') ? (
+                              (() => {
+                                try {
+                                  const p = JSON.parse(lastMsg.content.slice(6));
+                                  return (
+                                    <span className="inline-flex items-center gap-1 truncate">
+                                      <BarChart2 className="w-3.5 h-3.5 text-[#873CE8] shrink-0" />
+                                      <span className="truncate">Poll: {p.question || 'Poll'}</span>
+                                    </span>
+                                  );
+                                } catch {
+                                  return (
+                                    <span className="inline-flex items-center gap-1">
+                                      <BarChart2 className="w-3.5 h-3.5 text-[#873CE8] shrink-0" />
+                                      <span>Poll</span>
+                                    </span>
+                                  );
+                                }
+                              })()
                             ) : (
                               lastMsg.content
                             )
@@ -1147,54 +1167,15 @@ export default function ChatView() {
                         )}
 
                         {/* Text Content */}
-                        {msg.content && msg.content.startsWith('[POLL]') ? (() => {
-                          let poll = null;
-                          try {
-                            poll = JSON.parse(msg.content.slice(6));
-                          } catch {
-                            poll = null;
-                          }
-                          if (!poll) return <p className="break-words">{msg.content}</p>;
-                          const reactions = msg.reactions || [];
-                          const totalVotes = reactions.filter((r) => r.emoji?.startsWith('POLL_OPT_')).length;
-                          return (
-                            <div className="min-w-[230px] space-y-2 py-0.5">
-                              <div className="font-bold text-xs">{poll.question}</div>
-                              <div className="space-y-1.5">
-                                {(poll.options || []).map((opt, idx) => {
-                                  const key = `POLL_OPT_${idx}`;
-                                  const optVotes = reactions.filter((r) => r.emoji === key);
-                                  const iVoted = optVotes.some((r) => (r.userId || r.user?.id) === user?.id);
-                                  const pct = totalVotes > 0 ? Math.round((optVotes.length / totalVotes) * 100) : 0;
-                                  return (
-                                    <button
-                                      key={idx}
-                                      type="button"
-                                      onClick={() => chatService.toggleReaction(msg.id, key)}
-                                      className={`w-full text-left rounded-xl px-2.5 py-1.5 text-[11px] border transition relative overflow-hidden cursor-pointer ${
-                                        isMe
-                                          ? iVoted
-                                            ? 'bg-white/25 border-white/60 text-white'
-                                            : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20'
-                                          : iVoted
-                                          ? 'bg-[#F3EAFF] border-[#873CE8] text-[#211B2C]'
-                                          : 'bg-slate-50 border-[#E8E8EF] text-[#171725] hover:bg-[#FAF7FF]'
-                                      }`}
-                                    >
-                                      <div className="flex items-center justify-between relative z-10 font-medium">
-                                        <span>{opt}</span>
-                                        <span className="font-bold">{optVotes.length} ({pct}%)</span>
-                                      </div>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                              <div className="text-[10px] opacity-75">
-                                {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'} {poll.anon ? '• Anonymous' : ''}
-                              </div>
-                            </div>
-                          );
-                        })() : msg.content && (
+                        {msg.content && msg.content.startsWith('[POLL]') ? (
+                          <PollMessage
+                            msg={msg}
+                            user={user}
+                            isMe={isMe}
+                            onVote={(msgId, key) => chatService.toggleReaction(msgId, key)}
+                            onDelete={(msgId) => handleDeleteMessage(msgId)}
+                          />
+                        ) : msg.content && (
                           <p className="break-words">
                             {msg.content.split(/(https?:\/\/[^\s]+|@[A-Za-z0-9_.-]+(?:\s[A-Za-z0-9_.-]+)?)/g).map((part, idx) =>
                               /^https?:\/\/[^\s]+$/.test(part) ? (
@@ -1323,9 +1304,9 @@ export default function ChatView() {
                     </div>
 
                     {/* Reactions display */}
-                    {msg.reactions && msg.reactions.length > 0 && (
+                    {msg.reactions && msg.reactions.some((r) => !r.emoji?.startsWith('POLL_OPT_')) && (
                       <div className="flex items-center gap-1 mt-1 ml-1">
-                        {Array.from(new Set(msg.reactions.map((r) => r.emoji))).map((emoji) => {
+                        {Array.from(new Set(msg.reactions.filter((r) => !r.emoji?.startsWith('POLL_OPT_')).map((r) => r.emoji))).map((emoji) => {
                           const emojiReactions = msg.reactions.filter((r) => r.emoji === emoji);
                           const count = emojiReactions.length;
                           const iReacted = emojiReactions.some((r) => (r.userId || r.user?.id) === user?.id);
@@ -1992,9 +1973,30 @@ export default function ChatView() {
                                   {u.role && <div className="text-[10px] text-slate-400">{u.role}</div>}
                                 </div>
                               </div>
-                              <span className="text-[10px] text-slate-400">
-                                {r.readAt || r.seenAt ? new Date(r.readAt || r.seenAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Seen'}
-                              </span>
+                              <div className="text-right shrink-0">
+                                {(() => {
+                                  const ts = r.readAt || r.seenAt || r.lastReadAt;
+                                  if (!ts) {
+                                    return <span className="text-[10px] text-slate-400">Seen</span>;
+                                  }
+                                  const d = new Date(ts);
+                                  const now = new Date();
+                                  const isToday =
+                                    d.getDate() === now.getDate() &&
+                                    d.getMonth() === now.getMonth() &&
+                                    d.getFullYear() === now.getFullYear();
+                                  const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                                  const dateStr = d.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
+                                  return (
+                                    <div className="flex flex-col items-end">
+                                      <span className="text-[10px] font-semibold text-[#873CE8]">Seen</span>
+                                      <span className="text-[10px] text-slate-400">
+                                        {isToday ? timeStr : `${dateStr}, ${timeStr}`}
+                                      </span>
+                                    </div>
+                                  );
+                                })()}
+                              </div>
                             </div>
                           );
                         })}
